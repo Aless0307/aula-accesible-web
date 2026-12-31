@@ -472,7 +472,7 @@ const loadNewProblem = useCallback(async (difficulty = null) => {
              return;
          }
           // Solo procesar si estábamos en estado PRESENTING_PROBLEM esperando respuesta
-          // OJO: Podríamos estar en RECORDING_ANSWER si handleTextRecognized se llama justo al terminar de grabar
+          // Nota: Podríamos estar en RECORDING_ANSWER si handleTextRecognized se llama justo al terminar de grabar
           if (interactionState !== INTERACTION_STATES.PRESENTING_PROBLEM && interactionState !== INTERACTION_STATES.RECORDING_ANSWER) {
                console.warn("[LogicPage] handleAnswerSubmission called in incorrect state:", interactionState);
                return; // Solo procesar si estábamos esperando una respuesta al problema

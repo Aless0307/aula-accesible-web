@@ -156,7 +156,7 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
         const timeoutId = setTimeout(() => {
             const initializeBraillePasswordLogin = async () => {
                 try {
-                    console.log("🚀 Iniciando secuencia de instrucciones de BraillePasswordLogin");
+                    console.log("Iniciando secuencia de instrucciones de BraillePasswordLogin");
                     
                     // Detener cualquier síntesis de voz en curso
                     window.speechSynthesis.cancel();
@@ -178,7 +178,7 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
                     // Iniciar el reconocimiento de voz
                     setStatus('listening');
                     setMessage('Escuchando comandos braille...');
-                    console.log("🎧 Iniciando reconocimiento de voz para comandos braille");
+                    console.log("Iniciando reconocimiento de voz para comandos braille");
                     startListening();
                 } catch (error) {
                     console.error('Error durante la inicialización de BraillePasswordLogin:', error);
@@ -190,7 +190,7 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
         }, 1000); // Esperar 1 segundo antes de iniciar la secuencia
 
         return () => {
-            console.log("⚠️ Limpiando componente BraillePasswordLogin");
+            console.log("Limpiando componente BraillePasswordLogin");
             clearTimeout(timeoutId);
             if (recognitionRef.current) {
                 try {
@@ -660,10 +660,10 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
             // Intentar reproducir el audio pregrabado
             try {
                 await playPredefinedMessage(audioFile);
-                console.log(`✅ Audio pregrabado reproducido: ${audioFile}`);
+                console.log(`Audio pregrabado reproducido: ${audioFile}`);
                 return true;
             } catch (audioError) {
-                console.log(`❌ No se pudo reproducir audio pregrabado: ${audioFile}. Usando síntesis de voz.`);
+                console.log(`No se pudo reproducir audio pregrabado: ${audioFile}. Usando síntesis de voz.`);
                 // Si falla, usar síntesis de voz como fallback
                 await speakMessage(fallbackText);
                 return true;
@@ -735,9 +735,9 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
                         // Intentar reproducir el archivo de audio específico para el carácter
                         console.log(`Intentando reproducir archivo braille/braille_${char}_info.mp3`);
                         await playPredefinedMessage(`braille/braille_${char}_info`);
-                        console.log(`✅ Audio de carácter reproducido correctamente: braille_${char}_info`);
+                        console.log(`Audio de carácter reproducido correctamente: braille_${char}_info`);
                     } catch (audioError) {
-                        console.error(`❌ Error al reproducir audio para carácter "${char}":`, audioError);
+                        console.error(`Error al reproducir audio para carácter "${char}":`, audioError);
                         
                         // Si falla el audio pregrabado, usar la descripción de puntos como fallback
                         const dotDescription = getDotsDescription(combinations[i]);

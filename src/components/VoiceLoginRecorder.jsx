@@ -60,31 +60,31 @@ const VoiceLoginRecorder = ({ onRecordingComplete, onStartRecording, onStopRecor
         }
     };
     useEffect(() => {
-        debugLog('🔄 Componente VoiceLoginRecorder montado', 1);
+        debugLog('Componente VoiceLoginRecorder montado', 1);
         return () => {
-            debugLog('🔄 Componente VoiceLoginRecorder desmontado, limpiando recursos...', 1);
+            debugLog('Componente VoiceLoginRecorder desmontado, limpiando recursos...', 1);
             safeStopRecording('Componente desmontado');
         };
     }, []);
     useEffect(() => {
-        debugLog(`🎙️ Estado de grabación: ${isRecording ? 'ACTIVO' : 'INACTIVO'}`, 1);
+        debugLog(`Estado de grabación: ${isRecording ? 'ACTIVO' : 'INACTIVO'}`, 1);
         isRecordingRef.current = isRecording;
     }, [isRecording]);
     useEffect(() => {
         if (typeof autoStart !== 'undefined' && autoStart && !isRecording) {
-            debugLog('🚦 autoStart activo, iniciando grabación automáticamente', 1);
+            debugLog('autoStart activo, iniciando grabación automáticamente', 1);
             handleStartRecording();
         }
     }, [autoStart]);
     const safeStopRecording = (reason = "Manual") => {
         if (isStoppingRef.current) {
-            debugLog("⛔ Ya estamos deteniendo", 1);
+            debugLog("Ya estamos deteniendo", 1);
             return;
         }
         isStoppingRef.current = true;
         isRecordingRef.current = false;
         setIsRecording(false);
-        debugLog(`🛑 DETENIENDO GRABACIÓN POR: ${reason}`, 1);
+        debugLog(`DETENIENDO GRABACIÓN POR: ${reason}`, 1);
         if (silenceTimeoutRef.current) {
             clearTimeout(silenceTimeoutRef.current);
             silenceTimeoutRef.current = null;
@@ -111,28 +111,28 @@ const VoiceLoginRecorder = ({ onRecordingComplete, onStartRecording, onStopRecor
         }
         if (mediaRecorder && (mediaRecorder.state === 'recording' || mediaRecorder.state === 'paused')) {
             try {
-                debugLog(`📼 MediaRecorder activo detectado (estado: ${mediaRecorder.state}), deteniendo...`, 1);
+                debugLog(`MediaRecorder activo detectado (estado: ${mediaRecorder.state}), deteniendo...`, 1);
                 mediaRecorder.stop();
                 if (onStopRecording) {
                     onStopRecording();
                 }
-                debugLog('✅ Grabación detenida correctamente', 1);
+                debugLog('Grabación detenida correctamente', 1);
             } catch (error) {
-                console.error('❌ Error al detener MediaRecorder:', error);
-                debugLog(`❌ ERROR AL DETENER GRABACIÓN: ${error.message}`, 1);
+                console.error('Error al detener MediaRecorder:', error);
+                debugLog(`ERROR AL DETENER GRABACIÓN: ${error.message}`, 1);
             }
         }
         if (streamRef.current) {
             try {
                 const tracks = streamRef.current.getTracks();
-                debugLog(`🧹 Deteniendo ${tracks.length} tracks de audio`, 2);
+                debugLog(`Deteniendo ${tracks.length} tracks de audio`, 2);
                 tracks.forEach(track => {
-                    debugLog(`🧹 Deteniendo track: ${track.kind} - ${track.label} - ${track.readyState}`, 2);
+                    debugLog(`Deteniendo track: ${track.kind} - ${track.label} - ${track.readyState}`, 2);
                     track.stop();
                 });
             } catch (err) {
                 console.error("Error al detener tracks de stream:", err);
-                debugLog(`❌ Error al detener tracks: ${err.message}`, 1);
+                debugLog(`Error al detener tracks: ${err.message}`, 1);
             }
             streamRef.current = null;
         }
@@ -162,14 +162,14 @@ const VoiceLoginRecorder = ({ onRecordingComplete, onStartRecording, onStopRecor
         if (audioContextRef.current) {
             try {
                 audioContextRef.current.close().then(() => {
-                    debugLog('✅ Contexto de audio cerrado correctamente', 2);
+                    debugLog('Contexto de audio cerrado correctamente', 2);
                 }).catch(err => {
                     console.error("Error al cerrar contexto de audio:", err);
-                    debugLog(`❌ Error al cerrar contexto de audio: ${err.message}`, 1);
+                    debugLog(`Error al cerrar contexto de audio: ${err.message}`, 1);
                 });
             } catch (err) {
                 console.error("Error al intentar cerrar contexto de audio:", err);
-                debugLog(`❌ Error al cerrar contexto de audio: ${err.message}`, 1);
+                debugLog(`Error al cerrar contexto de audio: ${err.message}`, 1);
             }
             audioContextRef.current = null;
         }
@@ -190,21 +190,21 @@ const VoiceLoginRecorder = ({ onRecordingComplete, onStartRecording, onStopRecor
         setAllLevels([]);
         setMicrophoneState('');
         setDetectorState('');
-        debugLog("🎙️ Todos los recursos de audio liberados", 1);
+        debugLog("Todos los recursos de audio liberados", 1);
         setTimeout(() => {
             isStoppingRef.current = false;
-            debugLog("🔄 Listo para una nueva grabación", 2);
+            debugLog("Listo para una nueva grabación", 2);
         }, 200);
     };
     const calculateSilenceFromBuffer = () => {
         if (audioLevelsBufferRef.current.length < 5) {
-            debugLog('⚠️ Buffer de audio insuficiente para calcular silencio', 2);
+            debugLog('Buffer de audio insuficiente para calcular silencio', 2);
             return false;
         }
         const recentLevels = audioLevelsBufferRef.current.slice(-5);
         const average = recentLevels.reduce((acc, val) => acc + val, 0) / recentLevels.length;
         const isSilent = average < SILENCE_THRESHOLD;
-        debugLog(`🔍 Análisis de buffer: Promedio=${average.toFixed(2)}, Umbral=${SILENCE_THRESHOLD}, Silencio=${isSilent ? 'SÍ' : 'NO'}`, 2);
+        debugLog(`Análisis de buffer: Promedio=${average.toFixed(2)}, Umbral=${SILENCE_THRESHOLD}, Silencio=${isSilent ? 'SÍ' : 'NO'}`, 2);
         return isSilent;
     };
     const handleStartRecording = async (e) => {
@@ -213,15 +213,15 @@ const VoiceLoginRecorder = ({ onRecordingComplete, onStartRecording, onStopRecor
             debugLog('Ya estamos grabando o en proceso de detener, ignorando solicitud', 1);
             return;
         }
-        debugLog('▶️ INICIANDO GRABACIÓN...', 1);
-        debugLog(`📝 Navegador: ${navigator.userAgent}`, 1);
+        debugLog('▶INICIANDO GRABACIÓN...', 1);
+        debugLog(`Navegador: ${navigator.userAgent}`, 1);
         if (!window.AudioContext && !window.webkitAudioContext) {
-            debugLog('❌ ERROR: AudioContext no está soportado en este navegador', 1);
+            debugLog('ERROR: AudioContext no está soportado en este navegador', 1);
             setError('Tu navegador no soporta AudioContext, necesario para la detección de silencio.');
             return;
         }
         if (!window.MediaRecorder) {
-            debugLog('❌ ERROR: MediaRecorder no está soportado en este navegador', 1);
+            debugLog('ERROR: MediaRecorder no está soportado en este navegador', 1);
             setError('Tu navegador no soporta la grabación de audio.');
             return;
         }
@@ -244,17 +244,17 @@ const VoiceLoginRecorder = ({ onRecordingComplete, onStartRecording, onStopRecor
         lastAveragesRef.current = [];
         rawLevelsRef.current = [];
         try {
-            debugLog('🎤 Solicitando acceso al micrófono...', 1);
+            debugLog('Solicitando acceso al micrófono...', 1);
             setMicrophoneState('Solicitando acceso...');
             try {
                 const devices = await navigator.mediaDevices.enumerateDevices();
                 const audioInputs = devices.filter(device => device.kind === 'audioinput');
-                debugLog(`📱 Dispositivos de audio disponibles: ${audioInputs.length}`, 1);
+                debugLog(`Dispositivos de audio disponibles: ${audioInputs.length}`, 1);
                 audioInputs.forEach((device, index) => {
-                    debugLog(`📱 Micrófono ${index + 1}: ${device.label || 'Sin nombre'} (${device.deviceId.substring(0, 8)}...)`, 1);
+                    debugLog(`Micrófono ${index + 1}: ${device.label || 'Sin nombre'} (${device.deviceId.substring(0, 8)}...)`, 1);
                 });
             } catch (devErr) {
-                debugLog('⚠️ No se pudieron listar los dispositivos de audio', 2);
+                debugLog('No se pudieron listar los dispositivos de audio', 2);
             }
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
             streamRef.current = stream;
@@ -282,7 +282,7 @@ const VoiceLoginRecorder = ({ onRecordingComplete, onStartRecording, onStopRecor
                     setSilenceDetected(false);
                     // If we were waiting to stop due to silence, cancel it if voice resumes
                     if (pendingSilenceTimeoutRef.current) {
-                        debugLog('🔊 Voz detectada durante periodo de gracia, cancelando parada por silencio', 1);
+                        debugLog('Voz detectada durante periodo de gracia, cancelando parada por silencio', 1);
                         clearTimeout(pendingSilenceTimeoutRef.current);
                         pendingSilenceTimeoutRef.current = null;
                     }
@@ -291,9 +291,9 @@ const VoiceLoginRecorder = ({ onRecordingComplete, onStartRecording, onStopRecor
                     setSilenceDetected(true);
                     // Only start grace period timeout if not already started
                     if (!pendingSilenceTimeoutRef.current) {
-                        debugLog('🤫 Silencio detectado tras voz. Iniciando periodo de gracia antes de detener grabación...', 1);
+                        debugLog('Silencio detectado tras voz. Iniciando periodo de gracia antes de detener grabación...', 1);
                         pendingSilenceTimeoutRef.current = setTimeout(() => {
-                            debugLog('⏳ Silencio prolongado tras voz. Deteniendo grabación...', 1);
+                            debugLog('Silencio prolongado tras voz. Deteniendo grabación...', 1);
                             safeStopRecording('Silencio prolongado tras voz');
                             pendingSilenceTimeoutRef.current = null;
                         }, SILENCE_TIMEOUT_MS);
@@ -309,7 +309,7 @@ const VoiceLoginRecorder = ({ onRecordingComplete, onStartRecording, onStopRecor
                 }
             };
             recorder.onstop = () => {
-                debugLog('⏹️ Grabación detenida (onstop)', 1);
+                debugLog('Grabación detenida (onstop)', 1);
                 const blob = new Blob(audioChunksRef.current, { type: 'audio/wav' });
                 setRecordingSuccess(true);
                 setAudioSummary({ size: blob.size, type: blob.type });
@@ -319,27 +319,27 @@ const VoiceLoginRecorder = ({ onRecordingComplete, onStartRecording, onStopRecor
                 // Crear un nombre de archivo con timestamp
                 const now = new Date();
                 const fileName = `voice_login_${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}${String(now.getSeconds()).padStart(2,'0')}.wav`;
-                debugLog(`✅ Archivo grabado: Nombre = ${fileName}, Tamaño = ${fileSizeKB} KB, Tipo = ${fileType}`, 1);
-                debugLog(`📁 Guardado en memoria temporal del navegador (Blob en RAM, no en disco)`, 1);
+                debugLog(`Archivo grabado: Nombre = ${fileName}, Tamaño = ${fileSizeKB} KB, Tipo = ${fileType}`, 1);
+                debugLog(`Guardado en memoria temporal del navegador (Blob en RAM, no en disco)`, 1);
                 // Solo reproducir si el blob tiene datos
                 if (blob.size > 100) { // 100 bytes como umbral mínimo
                     // Solo reproducir una vez: elimina la reproducción duplicada
-                    debugLog('🔊 Reproduciendo el audio grabado...', 1);
+                    debugLog('Reproduciendo el audio grabado...', 1);
                     const audioUrl = URL.createObjectURL(blob);
                     const audio = new Audio(audioUrl);
-                    audio.play().catch(e => debugLog('❌ Error al reproducir audio: ' + e.message, 1));
+                    audio.play().catch(e => debugLog('Error al reproducir audio: ' + e.message, 1));
                     audio.onended = () => handleVoiceLogin(blob);
                 } else {
-                    debugLog('❌ El archivo grabado está vacío o corrupto. No se reproducirá audio ni se enviará al backend.', 1);
+                    debugLog('El archivo grabado está vacío o corrupto. No se reproducirá audio ni se enviará al backend.', 1);
                 }
                 audioChunksRef.current = [];
             };
             recorder.start();
             setIsRecording(true);
             if (onStartRecording) onStartRecording();
-            debugLog('🎙️ Grabando audio...', 1);
+            debugLog('Grabando audio...', 1);
         } catch (err) {
-            debugLog(`❌ Error al iniciar grabación: ${err.message}`, 1);
+            debugLog(`Error al iniciar grabación: ${err.message}`, 1);
             setError('No se pudo acceder al micrófono.');
             safeStopRecording('Error al iniciar grabación');
         }
@@ -358,12 +358,12 @@ const VoiceLoginRecorder = ({ onRecordingComplete, onStartRecording, onStopRecor
             formData.append('email', email);
             // El nombre del archivo puede ser fijo o usar el timestamp generado antes
             formData.append('voice_recording', audioBlob, 'voice_login.wav');
-            debugLog('📤 Enviando audio al backend para login por voz...', 1);
+            debugLog('Enviando audio al backend para login por voz...', 1);
             const response = await fetch(`${config.API_URL}/auth/login-voice`, {
                 method: 'POST',
                 body: formData
             });
-            debugLog('📥 Respuesta recibida del backend (login-voice)', 1);
+            debugLog('Respuesta recibida del backend (login-voice)', 1);
             if (!response.ok) {
                 const errData = await response.json();
                 let errorMsg = 'Error en el inicio de sesión por voz';
@@ -371,16 +371,16 @@ const VoiceLoginRecorder = ({ onRecordingComplete, onStartRecording, onStopRecor
                 else if (typeof errData.msg === 'string') errorMsg = errData.msg;
                 else if (Array.isArray(errData) && errData.length && typeof errData[0].msg === 'string') errorMsg = errData[0].msg;
                 else errorMsg = JSON.stringify(errData);
-                debugLog('❌ Error en login por voz: ' + errorMsg, 1);
+                debugLog('Error en login por voz: ' + errorMsg, 1);
                 setError(errorMsg);
                 setIsSubmitting(false);
                 return;
             }
             const data = await response.json();
-            debugLog('✅ Login por voz exitoso. Datos recibidos: ' + JSON.stringify(data), 1);
+            debugLog('Login por voz exitoso. Datos recibidos: ' + JSON.stringify(data), 1);
             sessionStorage.setItem('access_token', data.access_token);
             if (!data.access_token) {
-                debugLog('❌ No se recibió access_token en la respuesta.', 1);
+                debugLog('No se recibió access_token en la respuesta.', 1);
                 throw new Error('No se recibió token en la respuesta');
             }
             // Asume que tienes acceso a login y navigate vía props/context
@@ -391,11 +391,11 @@ const VoiceLoginRecorder = ({ onRecordingComplete, onStartRecording, onStopRecor
                     email: data.email || email
                 });
             }
-            debugLog('➡️ Login por voz ejecutado correctamente. Redirigiendo a /home...', 1);
+            debugLog('Login por voz ejecutado correctamente. Redirigiendo a /home...', 1);
             if (typeof navigate === 'function') navigate('/home');
             setIsSubmitting(false);
         } catch (err) {
-            debugLog('🚨 Error inesperado en login por voz: ' + err, 1);
+            debugLog('Error inesperado en login por voz: ' + err, 1);
             setError('Error al conectar con el servidor');
             setIsSubmitting(false);
         }

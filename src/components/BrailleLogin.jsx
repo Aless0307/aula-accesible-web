@@ -20,7 +20,7 @@ const BrailleLogin = ({ email, onLogin, onCancel }) => {
     const { login } = useAuth();
 
     const handlePasswordComplete = async (password) => {
-        console.log('🔐 Iniciando proceso de login con contraseña braille...');
+        console.log('Iniciando proceso de login con contraseña braille...');
         setBraillePassword(password);
         setIsComplete(true);
         setError(null);
@@ -34,7 +34,7 @@ const BrailleLogin = ({ email, onLogin, onCancel }) => {
             formData.append('username', email);
             formData.append('password', password);
     
-            console.log('📤 Enviando datos al backend:', {
+            console.log('Enviando datos al backend:', {
                 endpoint: `${config.API_URL}/auth/login`,
                 username: email,
                 password
@@ -45,7 +45,7 @@ const BrailleLogin = ({ email, onLogin, onCancel }) => {
                 body: formData
             });
     
-            console.log('📥 Respuesta recibida del servidor:', response);
+            console.log('Respuesta recibida del servidor:', response);
     
             if (!response.ok) {
                 const errData = await response.json();
@@ -56,7 +56,7 @@ const BrailleLogin = ({ email, onLogin, onCancel }) => {
                 else if (Array.isArray(errData) && errData.length && typeof errData[0].msg === 'string') errorMsg = errData[0].msg;
                 else errorMsg = JSON.stringify(errData);
     
-                console.error('❌ Error en login:', errorMsg);
+                console.error('Error en login:', errorMsg);
                 setError(errorMsg);
                 setIsSubmitting(false);
                 return;
@@ -65,10 +65,10 @@ const BrailleLogin = ({ email, onLogin, onCancel }) => {
             const data = await response.json();
             const token = data.access_token;
             sessionStorage.setItem('access_token', token);
-            console.log('✅ Login exitoso. Datos recibidos:', data);
+            console.log('Login exitoso. Datos recibidos:', data);
     
             if (!data.access_token) {
-                console.error('❌ No se recibió access_token en la respuesta.');
+                console.error('No se recibió access_token en la respuesta.');
                 throw new Error('No se recibió token en la respuesta');
             }
     
@@ -78,10 +78,10 @@ const BrailleLogin = ({ email, onLogin, onCancel }) => {
                 email: data.email || email
             });
     
-            console.log('➡️ Login ejecutado correctamente. Redirigiendo a /home...');
+            console.log('Login ejecutado correctamente. Redirigiendo a /home...');
             navigate('/home');
         } catch (err) {
-            console.error('🚨 Error inesperado al iniciar sesión:', err);
+            console.error('Error inesperado al iniciar sesión:', err);
             setError('Error al conectar con el servidor');
             setIsSubmitting(false);
         }

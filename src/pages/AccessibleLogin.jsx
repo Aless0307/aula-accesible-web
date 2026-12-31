@@ -233,17 +233,17 @@ const AccessibleLogin = () => {
     }, [isListening, showBrailleInput]);
 
     const handleStartListening = async () => {
-        console.log('🎙️ Iniciando reconocimiento de voz...');
+        console.log('Iniciando reconocimiento de voz...');
         
         // No iniciar reconocimiento si se está mostrando la interfaz de braille
         if (showBrailleInput) {
-            console.log('⚠️ No se puede iniciar el reconocimiento mientras está activa la interfaz de braille');
+            console.log('No se puede iniciar el reconocimiento mientras está activa la interfaz de braille');
             return;
         }
         
         // Verificar si hay audio reproduciéndose antes de iniciar el reconocimiento
         if (isPlayingRef.current) {
-            console.log('⚠️ No se puede iniciar el reconocimiento de voz mientras se reproduce un audio');
+            console.log('No se puede iniciar el reconocimiento de voz mientras se reproduce un audio');
             return;
         }
         
@@ -287,7 +287,7 @@ const AccessibleLogin = () => {
             const processSpeechText = (text) => {
                 if (hasProcessedSpeech || !text) return;
                 
-                console.log('🔄 Procesando texto final:', text);
+                console.log('Procesando texto final:', text);
                 finalTranscriptRef.current = text;
                 processUserSpeech(text);
                 hasProcessedSpeech = true;
@@ -303,8 +303,8 @@ const AccessibleLogin = () => {
                 }
                 
                 if (silenceTime >= 1000 && hasDetectedSpeech && !hasProcessedSpeech) {
-                    console.log('🔊 Silencio detectado después de 1 segundo. Finalizando reconocimiento.');
-                    console.log('🔤 Texto final reconocido:', currentTranscript);
+                    console.log('Silencio detectado después de 1 segundo. Finalizando reconocimiento.');
+                    console.log('Texto final reconocido:', currentTranscript);
                     
                     clearInterval(silenceDetectionInterval);
                     
@@ -322,7 +322,7 @@ const AccessibleLogin = () => {
             };
 
             recognition.onstart = () => {
-                console.log('🎙️ Reconocimiento de voz iniciado');
+                console.log('Reconocimiento de voz iniciado');
             };
 
             recognition.onresult = (event) => {
@@ -347,19 +347,19 @@ const AccessibleLogin = () => {
             };
 
             recognition.onend = () => {
-                console.log('🛑 Reconocimiento finalizado');
+                console.log('Reconocimiento finalizado');
                 clearInterval(silenceDetectionInterval);
                 setIsListening(false);
                 
                 // Si no se ha procesado el texto y tenemos algo que procesar, hacerlo ahora
                 if (!hasProcessedSpeech && currentTranscript) {
-                    console.log('⚠️ Reconocimiento finalizado sin detectar silencio. Procesando último texto conocido:', currentTranscript);
+                    console.log('Reconocimiento finalizado sin detectar silencio. Procesando último texto conocido:', currentTranscript);
                     processSpeechText(currentTranscript);
                 }
             };
 
             recognition.onerror = (event) => {
-                console.log('❌ Error en reconocimiento:', event.error);
+                console.log('Error en reconocimiento:', event.error);
                 clearInterval(silenceDetectionInterval);
                 if (event.error === 'no-speech') {
                     setError('No se detectó voz. Por favor, intenta hablar de nuevo.');
@@ -370,13 +370,13 @@ const AccessibleLogin = () => {
             };
 
             recognition.onnomatch = () => {
-                console.log('❓ No se encontró coincidencia para el habla');
+                console.log('No se encontró coincidencia para el habla');
             };
 
             recognition.start();
             console.log('Reconocimiento de voz iniciado correctamente');
         } catch (error) {
-            console.error('❌ Error al iniciar reconocimiento de voz:', error);
+            console.error('Error al iniciar reconocimiento de voz:', error);
             setError('Tu navegador no soporta el reconocimiento de voz');
             setIsListening(false);
         }
@@ -384,7 +384,7 @@ const AccessibleLogin = () => {
 
     // Añadir un efecto para monitorear cambios en los estados principales
     useEffect(() => {
-        console.log('🔄 CAMBIO DE ESTADO DETECTADO:');
+        console.log('CAMBIO DE ESTADO DETECTADO:');
         console.log('isRegistering:', isRegistering);
         console.log('showVoiceLogin:', showVoiceLogin);
         console.log('showFaceLogin:', showFaceLogin);
@@ -392,7 +392,7 @@ const AccessibleLogin = () => {
 
     // Función para actualizar estados y garantizar re-renderizado
     const updateAppState = (action) => {
-        console.log('⚙️ Actualizando estado:', action);
+        console.log('Actualizando estado:', action);
         
         // Guardar estado anterior para comparar
         const prevState = {
@@ -415,7 +415,7 @@ const AccessibleLogin = () => {
                 }, 200);
                 break;
             case 'register':
-                console.log('🔔 ACTIVANDO MODO REGISTRO');
+                console.log('ACTIVANDO MODO REGISTRO');
                 setIsRegistering(true);
                 setShowVoiceLogin(false);
                 setShowFaceLogin(false);
@@ -526,14 +526,14 @@ const AccessibleLogin = () => {
             
             // Comparar estados para verificar cambio
             if (JSON.stringify(prevState) === JSON.stringify(newState)) {
-                console.warn('⚠️ ALERTA: Estado no cambió después de acción:', action);
+                console.warn('ALERTA: Estado no cambió después de acción:', action);
                 console.log('Estado antes:', prevState);
                 console.log('Estado después:', newState);
                 
                 // Forzar actualización explícita
                 switch (action) {
                     case 'register':
-                        console.log('🔄 Forzando cambio a modo registro');
+                        console.log('Forzando cambio a modo registro');
                         setIsRegistering(prev => !prev); // Toggle para forzar cambio
                         setTimeout(() => {
                             setIsRegistering(true);
@@ -568,7 +568,7 @@ const AccessibleLogin = () => {
                         break;
                 }
             } else {
-                console.log('✅ Estado cambiado correctamente a:', newState);
+                console.log('Estado cambiado correctamente a:', newState);
             }
         }, 200);
     };
@@ -591,7 +591,7 @@ const AccessibleLogin = () => {
         };
         if ((match = normalizedText.match(emailPattern1))) {
             const extractedEmail = `${match[3]}@${match[4]}`;
-            console.log('✅ Correo electrónico reconocido (patrón 1):', extractedEmail);
+            console.log('Correo electrónico reconocido (patrón 1):', extractedEmail);
             if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(extractedEmail)) {
                 setEmail(extractedEmail);
                 if (isListening) handleStopListening();
@@ -603,7 +603,7 @@ const AccessibleLogin = () => {
             }
         } else if ((match = normalizedText.match(emailPattern2))) {
             const extractedEmail = `${match[1]}@${match[2]}`;
-            console.log('✅ Correo electrónico reconocido (patrón 2):', extractedEmail);
+            console.log('Correo electrónico reconocido (patrón 2):', extractedEmail);
             if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(extractedEmail)) {
                 setEmail(extractedEmail);
                 if (isListening) handleStopListening();
@@ -683,7 +683,7 @@ const AccessibleLogin = () => {
         console.log('Estado actual - showFaceLogin:', showFaceLogin);
         
         if (!text) {
-            console.log('⚠️ No hay texto para procesar');
+            console.log('No hay texto para procesar');
             return;
         }
         
@@ -712,7 +712,7 @@ const AccessibleLogin = () => {
             let match;
             if ((match = normalizedText.match(usernamePattern1))) {
                 const extractedUsername = match[2];
-                console.log('✅ Nombre de usuario reconocido (patrón 1):', extractedUsername);
+                console.log('Nombre de usuario reconocido (patrón 1):', extractedUsername);
                 setUsername(extractedUsername);
                 queueAudioMessage(AUDIO_MESSAGES.userNameConfirmed);
                 setTimeout(() => {
@@ -721,7 +721,7 @@ const AccessibleLogin = () => {
                 return;
             } else if ((match = normalizedText.match(usernamePattern2))) {
                 const extractedUsername = match[1];
-                console.log('✅ Nombre de usuario reconocido (patrón 2):', extractedUsername);
+                console.log('Nombre de usuario reconocido (patrón 2):', extractedUsername);
                 setUsername(extractedUsername);
                 queueAudioMessage(AUDIO_MESSAGES.userNameConfirmed);
                 setTimeout(() => {
@@ -730,7 +730,7 @@ const AccessibleLogin = () => {
                 return;
             } else if ((match = normalizedText.match(usernamePattern3))) {
                 const extractedUsername = match[1];
-                console.log('✅ Nombre de usuario reconocido (patrón 3):', extractedUsername);
+                console.log('Nombre de usuario reconocido (patrón 3):', extractedUsername);
                 setUsername(extractedUsername);
                 queueAudioMessage(AUDIO_MESSAGES.userNameConfirmed);
                 setTimeout(() => {
@@ -741,7 +741,7 @@ const AccessibleLogin = () => {
             
             // Si el texto es muy corto y está en modo de registro, probablemente sea solo el nombre
             if (normalizedText.length > 2 && normalizedText.length < 20 && !normalizedText.includes(' ')) {
-                console.log('✅ Posible nombre de usuario directo:', normalizedText);
+                console.log('Posible nombre de usuario directo:', normalizedText);
                 setUsername(normalizedText);
                 queueAudioMessage(AUDIO_MESSAGES.userNameConfirmed);
                 setTimeout(() => {
@@ -753,7 +753,7 @@ const AccessibleLogin = () => {
             // Verificar si está diciendo su correo directamente
             if ((match = normalizedText.match(emailPattern1))) {
                 const extractedEmail = `${match[3]}@${match[4]}`;
-                console.log('✅ Correo electrónico reconocido (patrón 1):', extractedEmail);
+                console.log('Correo electrónico reconocido (patrón 1):', extractedEmail);
                 if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(extractedEmail)) {
                     setEmail(extractedEmail);
                     queueAudioMessage(AUDIO_MESSAGES.emailConfirmed);
@@ -764,7 +764,7 @@ const AccessibleLogin = () => {
                 }
             } else if ((match = normalizedText.match(emailPattern2))) {
                 const extractedEmail = `${match[1]}@${match[2]}`;
-                console.log('✅ Correo electrónico reconocido (patrón 2):', extractedEmail);
+                console.log('Correo electrónico reconocido (patrón 2):', extractedEmail);
                 if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(extractedEmail)) {
                     setEmail(extractedEmail);
                     queueAudioMessage(AUDIO_MESSAGES.emailConfirmed);
@@ -855,11 +855,11 @@ const AccessibleLogin = () => {
               
                 if (isListening) handleStopListening();
                 setShowBrailleInput(true);
-                console.log('✅ Correo confirmado y se activa interfaz de braille:', email);
+                console.log('Correo confirmado y se activa interfaz de braille:', email);
               }
               
               function handleEmailRecognition(normalizedText) {
-                console.log('🔍 Analizando texto para email:', normalizedText);
+                console.log('Analizando texto para email:', normalizedText);
                 
                 // Primero, eliminar espacios antes del @ para manejar casos como "usuario h 25@gmail.com"
                 let processedText = normalizedText;
@@ -869,7 +869,7 @@ const AccessibleLogin = () => {
                   const usernamePart = processedText.substring(0, atIndex).replace(/\s+/g, '');
                   const domainPart = processedText.substring(atIndex);
                   processedText = usernamePart + domainPart;
-                  console.log('🔄 Procesando email con espacios:', normalizedText, '→', processedText);
+                  console.log('Procesando email con espacios:', normalizedText, '→', processedText);
                 }
                 
                 // Intentar extraer directamente un email completo
@@ -879,7 +879,7 @@ const AccessibleLogin = () => {
                 if (directMatch) {
                   const email = `${directMatch[1]}@${directMatch[2]}`;
                   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                    console.log('✅ Email reconocido directamente:', email);
+                    console.log('Email reconocido directamente:', email);
                     confirmEmail(email);
                     return;
                   }
@@ -893,10 +893,10 @@ const AccessibleLogin = () => {
                 if (match) {
                   const email = `${match[1]}@${match[2]}`;
                   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                    console.log('✅ Email reconocido después de procesamiento:', email);
+                    console.log('Email reconocido después de procesamiento:', email);
                     confirmEmail(email);
                   } else {
-                    console.warn('❌ Email inválido después de procesar:', email);
+                    console.warn('Email inválido después de procesar:', email);
                     // Intentar corregir errores comunes
                     let correctedEmail = email;
                     
@@ -907,17 +907,17 @@ const AccessibleLogin = () => {
                     if (email.includes('@outlook')) correctedEmail = correctedEmail.replace(/@outlook[^.]*/, '@outlook.com');
                     
                     if (correctedEmail !== email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correctedEmail)) {
-                      console.log('✅ Email corregido automáticamente:', correctedEmail);
+                      console.log('Email corregido automáticamente:', correctedEmail);
                       confirmEmail(correctedEmail);
                     }
                   }
                 } else {
-                  console.log('⚠️ Texto no contiene email reconocido:', spokenText);
+                  console.log('Texto no contiene email reconocido:', spokenText);
                   
                   // Intentar extraer partes de un posible email
                   const usernamePart = /([a-zA-Z0-9._-]+)/i.exec(spokenText);
                   if (usernamePart && usernamePart[1].length > 3) {
-                    console.log('⚠️ Posible nombre de usuario de email detectado:', usernamePart[1]);
+                    console.log('Posible nombre de usuario de email detectado:', usernamePart[1]);
                     // No confirmar automáticamente, solo mostrar mensaje de ayuda
                     queueAudioMessage(AUDIO_MESSAGES.askEmail || AUDIO_MESSAGES.notUnderstood);
                   }
@@ -936,34 +936,34 @@ const AccessibleLogin = () => {
         console.log('Analizando comando en texto normalizado:', normalizedText);
 
         if (containsAny(loginKeywords)) {
-            console.log('✅ Comando reconocido: iniciar sesión');
+            console.log('Comando reconocido: iniciar sesión');
             updateAppState('login');
             return;
         } 
         if (containsAny(registerKeywords)) {
-            console.log('✅ Comando reconocido: registrarse');
+            console.log('Comando reconocido: registrarse');
             console.log('Palabras clave detectadas: registrar, registro, crear cuenta, etc.');
             updateAppState('register');
             return;
         } 
         if (voiceKeywords.some(keyword => normalizedText.includes(keyword))) {
-            console.log('✅ Comando reconocido: login por voz');
+            console.log('Comando reconocido: login por voz');
             updateAppState('voiceLogin');
             return;
         } 
         if (faceKeywords.some(keyword => normalizedText.includes(keyword))) {
-            console.log('✅ Comando reconocido: login facial');
+            console.log('Comando reconocido: login facial');
             updateAppState('faceLogin');
             return;
         }
         if ((isRegistering || showVoiceLogin || showFaceLogin) && containsAny(cancelKeywords)) {
-            console.log('✅ Comando reconocido: cancelar/volver');
+            console.log('Comando reconocido: cancelar/volver');
             updateAppState('backToMain');
             return;
         }
 
         // Si llegamos aquí, no se reconoció ningún comando
-        console.log('❌ Comando no reconocido');
+        console.log('Comando no reconocido');
         console.log('Comandos disponibles: "iniciar sesión", "registrarse", "voz", "facial", "cancelar"');
         if (sessionStorage.getItem('brailleactivado') === 'false') {
             queueAudioMessage(AUDIO_MESSAGES.notUnderstood);
@@ -990,7 +990,7 @@ const AccessibleLogin = () => {
     const handleVoiceRecordingComplete = (audioBlob) => {
         // Verificar si ya tenemos un audioBlob para evitar procesamiento duplicado
         if (voiceRegisteredRef.current) {
-            console.log('⚠️ La grabación de voz ya fue completada anteriormente, ignorando llamada duplicada');
+            console.log('La grabación de voz ya fue completada anteriormente, ignorando llamada duplicada');
             return;
         }
 
@@ -1023,20 +1023,20 @@ const AccessibleLogin = () => {
                 setRegistrationStep('face');
             }
             
-            console.log('🎥 Intentando activar cámara automáticamente...');
+            console.log('Intentando activar cámara automáticamente...');
             
             // Buscar el botón de cámara directamente por su ID (más fiable)
             const cameraButton = document.getElementById('iniciarCamaraBtn');
             
             if (cameraButton) {
-                console.log('✅ Botón de cámara encontrado por ID. Activando captura facial automáticamente...');
+                console.log('Botón de cámara encontrado por ID. Activando captura facial automáticamente...');
                 // Introducir un pequeño retraso para asegurar que el DOM esté listo
                 setTimeout(() => {
                     cameraButton.click();
-                    console.log('✅ Clic en botón de cámara ejecutado');
+                    console.log('Clic en botón de cámara ejecutado');
                 }, 100);
             } else {
-                console.warn('⚠️ No se encontró el botón por ID, intentando con selectores alternativos...');
+                console.warn('No se encontró el botón por ID, intentando con selectores alternativos...');
                 
                 // Fallback: intentar con otros selectores si el ID falla
                 const fallbackSelectors = [
@@ -1049,10 +1049,10 @@ const AccessibleLogin = () => {
                 for (const selector of fallbackSelectors) {
                     const button = document.querySelector(selector);
                     if (button) {
-                        console.log(`✅ Botón de cámara encontrado con selector: ${selector}`);
+                        console.log(`Botón de cámara encontrado con selector: ${selector}`);
                         setTimeout(() => {
                             button.click();
-                            console.log('✅ Clic en botón de cámara ejecutado');
+                            console.log('Clic en botón de cámara ejecutado');
                         }, 100);
                         buttonFound = true;
                         break;
@@ -1064,10 +1064,10 @@ const AccessibleLogin = () => {
                     const allButtons = document.querySelectorAll('button');
                     for (const button of allButtons) {
                         if (button.textContent.trim() === 'Iniciar Cámara') {
-                            console.log('✅ Botón de cámara encontrado por texto');
+                            console.log('Botón de cámara encontrado por texto');
                             setTimeout(() => {
                                 button.click();
-                                console.log('✅ Clic en botón de cámara ejecutado');
+                                console.log('Clic en botón de cámara ejecutado');
                             }, 100);
                             buttonFound = true;
                             break;
@@ -1076,7 +1076,7 @@ const AccessibleLogin = () => {
                 }
                 
                 if (!buttonFound) {
-                    console.error('❌ No se pudo encontrar el botón de cámara con ningún método');
+                    console.error('No se pudo encontrar el botón de cámara con ningún método');
                 }
             }
         };
@@ -1091,7 +1091,7 @@ const AccessibleLogin = () => {
             setTimeout(() => {
                 // Asegurarse de que no se active el micrófono nuevamente
                 if (registrationStep === 'voice') {
-                    console.log('🔊 Reproduciendo mensaje para captura facial...');
+                    console.log('Reproduciendo mensaje para captura facial...');
                     
                     // Instrucciones para la captura facial
                     playWithFallback('faceCapture', 'Ahora activaré la cámara para capturar tu rostro. Por favor, colócate frente a la cámara, mantén el rostro estable y con buena iluminación. La foto se tomará automáticamente cuando se detecte estabilidad.');
@@ -1209,7 +1209,7 @@ const AccessibleLogin = () => {
                 formData.append('username', email);
                 formData.append('password', password);
         
-                console.log('📤 Enviando datos al backend:', {
+                console.log('Enviando datos al backend:', {
                     endpoint: `${config.API_URL}/auth/login`,
                     username: email,
                     password
@@ -1220,7 +1220,7 @@ const AccessibleLogin = () => {
                     body: formData
                 });
         
-                console.log('📥 Respuesta recibida del servidor:', response);
+                console.log('Respuesta recibida del servidor:', response);
         
                 if (!response.ok) {
                     const errData = await response.json();
@@ -1231,17 +1231,17 @@ const AccessibleLogin = () => {
                     else if (Array.isArray(errData) && errData.length && typeof errData[0].msg === 'string') errorMsg = errData[0].msg;
                     else errorMsg = JSON.stringify(errData);
         
-                    console.error('❌ Error en login:', errorMsg);
+                    console.error('Error en login:', errorMsg);
                     setError(errorMsg);
                     setIsSubmitting(false);
                     return;
                 }
         
                 const data = await response.json();
-                console.log('✅ Login exitoso. Datos recibidos:', data);
+                console.log('Login exitoso. Datos recibidos:', data);
         
                 if (!data.access_token) {
-                    console.error('❌ No se recibió access_token en la respuesta.');
+                    console.error('No se recibió access_token en la respuesta.');
                     throw new Error('No se recibió token en la respuesta');
                 }
                 sessionStorage.setItem('access_token', data.access_token);
@@ -1251,10 +1251,10 @@ const AccessibleLogin = () => {
                     email: data.email || email
                 });
         
-                console.log('➡️ Login ejecutado correctamente. Redirigiendo a /home...');
+                console.log('Login ejecutado correctamente. Redirigiendo a /home...');
                 navigate('/home');
             } catch (err) {
-                console.error('🚨 Error inesperado al iniciar sesión:', err);
+                console.error('Error inesperado al iniciar sesión:', err);
                 setError('Error al conectar con el servidor');
                 setIsSubmitting(false);
             }
@@ -1356,7 +1356,7 @@ const AccessibleLogin = () => {
     // Verificar el estado de showBrailleInput
     useEffect(() => {
         if (showBrailleInput) {
-            console.log('🔐 showBrailleInput ha cambiado a true - Iniciando creación de contraseña braille');
+            console.log('showBrailleInput ha cambiado a true - Iniciando creación de contraseña braille');
             // Detener reconocimiento de voz si está activo
             if (isListening) {
                 handleStopListening();
@@ -1425,7 +1425,7 @@ const AccessibleLogin = () => {
         return () => {
             // Cleanup window objects when component unmounts
             if (window.recordedAudioBlob) {
-                console.log("🧹 Limpiando audio blob global al desmontar AccessibleLogin");
+                console.log("Limpiando audio blob global al desmontar AccessibleLogin");
                 window.recordedAudioBlob = null;
             }
         };

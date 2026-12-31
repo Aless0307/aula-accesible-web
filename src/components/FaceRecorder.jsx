@@ -168,7 +168,7 @@ const FaceRecorder = ({ onPhotoComplete, onStartCapture, onStopCapture }) => {
                         const photoFile = new File([window.capturedPhotoBlob], "cara.jpg", { type: "image/jpeg" });
                         formData.append("face_photo", photoFile);
                     } else {
-                        console.warn("⚠️ No se encontró la foto en memoria");
+                        console.warn("No se encontró la foto en memoria");
                     }
 
                     // Agregar la grabación si existe
@@ -176,7 +176,7 @@ const FaceRecorder = ({ onPhotoComplete, onStartCapture, onStopCapture }) => {
                         const audioFile = new File([window.recordedAudioBlob], "voz.wav", { type: "audio/wav" });
                         formData.append("voice_recording", audioFile);
                     } else {
-                        console.warn("⚠️ No se encontró el audio en memoria");
+                        console.warn("No se encontró el audio en memoria");
                     }
 
                     fetch(`${config.API_URL}/auth/register`, {
@@ -197,11 +197,11 @@ const FaceRecorder = ({ onPhotoComplete, onStartCapture, onStopCapture }) => {
                                 errorMsg = data.detail || JSON.stringify(data);
                             }
                             setError(errorMsg);
-                            console.error("❌ Error al registrar:", errorMsg);
+                            console.error("Error al registrar:", errorMsg);
                             throw new Error(errorMsg);
                         }
                     
-                        console.log("✅ Registro exitoso:", data);
+                        console.log("Registro exitoso:", data);
                         window.capturedPhotoBlob = null;
                         window.recordedAudioBlob = null;
                         sessionStorage.clear(); // Limpiar sessionStorage después del registro
@@ -210,7 +210,7 @@ const FaceRecorder = ({ onPhotoComplete, onStartCapture, onStopCapture }) => {
 
                     })
                     .catch(error => {
-                        console.error("❌ Error al registrar:", error);
+                        console.error("Error al registrar:", error);
                     })
                     .finally(() => {
                         setIsRegistering(false);

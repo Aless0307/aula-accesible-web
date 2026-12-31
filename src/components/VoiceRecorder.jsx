@@ -85,34 +85,34 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
 
     // Limpiar recursos al desmontar el componente
     useEffect(() => {
-        debugLog('🔄 Componente VoiceRecorder montado', 1);
+        debugLog('Componente VoiceRecorder montado', 1);
         
         // Verificar si el navegador soporta AudioContext y MediaRecorder
         const checkAudioAPIs = () => {
             if (!window.AudioContext && !window.webkitAudioContext) {
-                debugLog('❌ AudioContext no está soportado en este navegador', 1);
+                debugLog('AudioContext no está soportado en este navegador', 1);
             } else {
-                debugLog('✅ AudioContext está soportado', 1);
+                debugLog('AudioContext está soportado', 1);
             }
             
             if (!window.MediaRecorder) {
-                debugLog('❌ MediaRecorder no está soportado en este navegador', 1);
+                debugLog('MediaRecorder no está soportado en este navegador', 1);
             } else {
-                debugLog('✅ MediaRecorder está soportado', 1);
+                debugLog('MediaRecorder está soportado', 1);
             }
         };
         
         checkAudioAPIs();
         
         return () => {
-            debugLog('🔄 Componente VoiceRecorder desmontado, limpiando recursos...', 1);
+            debugLog('Componente VoiceRecorder desmontado, limpiando recursos...', 1);
             safeStopRecording('Componente desmontado');
         };
     }, []);
     
     // Log cuando cambia el estado de isRecording
     useEffect(() => {
-        debugLog(`🎙️ Estado de grabación: ${isRecording ? 'ACTIVO' : 'INACTIVO'}`, 1);
+        debugLog(`Estado de grabación: ${isRecording ? 'ACTIVO' : 'INACTIVO'}`, 1);
         // Actualizar la ref para que esté sincronizada con el estado
         isRecordingRef.current = isRecording;
     }, [isRecording]);
@@ -121,7 +121,7 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
     useEffect(() => {
         return () => {
             if (intervalIdRef.current) {
-                debugLog('🧹 Limpiando intervalo de monitoreo desde efecto', 2);
+                debugLog('Limpiando intervalo de monitoreo desde efecto', 2);
                 clearInterval(intervalIdRef.current);
                 intervalIdRef.current = null;
             }
@@ -132,11 +132,11 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
     const generateTestTone = () => {
         try {
             if (!audioContextRef.current) {
-                debugLog('⚠️ No hay contexto de audio para generar tono de prueba', 1);
+                debugLog('No hay contexto de audio para generar tono de prueba', 1);
                 return;
             }
             
-            debugLog('🔊 Generando tono de prueba para verificar audio...', 1);
+            debugLog('Generando tono de prueba para verificar audio...', 1);
             
             // Crear un oscilador
             const oscillator = audioContextRef.current.createOscillator();
@@ -162,20 +162,20 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
                 if (testToneRef.current) {
                     testToneRef.current.stop();
                     testToneRef.current = null;
-                    debugLog('🔊 Tono de prueba finalizado', 1);
+                    debugLog('Tono de prueba finalizado', 1);
                 }
             }, 500);
             
         } catch (error) {
             console.error('Error al generar tono de prueba:', error);
-            debugLog(`❌ Error al generar tono de prueba: ${error.message}`, 1);
+            debugLog(`Error al generar tono de prueba: ${error.message}`, 1);
         }
     };
 
     // Función segura para detener la grabación evitando múltiples llamadas
     const safeStopRecording = (reason = "Manual") => {
         if (isStoppingRef.current) {
-            debugLog("⛔ Ya estamos deteniendo", 1);
+            debugLog("Ya estamos deteniendo", 1);
             return;
         }
       
@@ -183,7 +183,7 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
         isRecordingRef.current = false;
         setIsRecording(false);
       
-        debugLog(`🛑 DETENIENDO GRABACIÓN POR: ${reason}`, 1);
+        debugLog(`DETENIENDO GRABACIÓN POR: ${reason}`, 1);
       
         if (silenceTimeoutRef.current) {
             clearTimeout(silenceTimeoutRef.current);
@@ -218,7 +218,7 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
         // Detener mediaRecorder
         if (mediaRecorder && (mediaRecorder.state === 'recording' || mediaRecorder.state === 'paused')) {
             try {
-                debugLog(`📼 MediaRecorder activo detectado (estado: ${mediaRecorder.state}), deteniendo...`, 1);
+                debugLog(`MediaRecorder activo detectado (estado: ${mediaRecorder.state}), deteniendo...`, 1);
                 mediaRecorder.stop();
                 
                 // Notificar al componente padre
@@ -226,10 +226,10 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
                     onStopRecording();
                 }
                 
-                debugLog('✅ Grabación detenida correctamente', 1);
+                debugLog('Grabación detenida correctamente', 1);
             } catch (error) {
-                console.error('❌ Error al detener MediaRecorder:', error);
-                debugLog(`❌ ERROR AL DETENER GRABACIÓN: ${error.message}`, 1);
+                console.error('Error al detener MediaRecorder:', error);
+                debugLog(`ERROR AL DETENER GRABACIÓN: ${error.message}`, 1);
             }
         }
       
@@ -237,14 +237,14 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
         if (streamRef.current) {
             try {
                 const tracks = streamRef.current.getTracks();
-                debugLog(`🧹 Deteniendo ${tracks.length} tracks de audio`, 2);
+                debugLog(`Deteniendo ${tracks.length} tracks de audio`, 2);
                 tracks.forEach(track => {
-                    debugLog(`🧹 Deteniendo track: ${track.kind} - ${track.label} - ${track.readyState}`, 2);
+                    debugLog(`Deteniendo track: ${track.kind} - ${track.label} - ${track.readyState}`, 2);
                     track.stop();
                 });
             } catch (err) {
                 console.error("Error al detener tracks de stream:", err);
-                debugLog(`❌ Error al detener tracks: ${err.message}`, 1);
+                debugLog(`Error al detener tracks: ${err.message}`, 1);
             }
             streamRef.current = null;
         }
@@ -280,14 +280,14 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
         if (audioContextRef.current) {
             try {
                 audioContextRef.current.close().then(() => {
-                    debugLog('✅ Contexto de audio cerrado correctamente', 2);
+                    debugLog('Contexto de audio cerrado correctamente', 2);
                 }).catch(err => {
                     console.error("Error al cerrar contexto de audio:", err);
-                    debugLog(`❌ Error al cerrar contexto de audio: ${err.message}`, 1);
+                    debugLog(`Error al cerrar contexto de audio: ${err.message}`, 1);
                 });
             } catch (err) {
                 console.error("Error al intentar cerrar contexto de audio:", err);
-                debugLog(`❌ Error al cerrar contexto de audio: ${err.message}`, 1);
+                debugLog(`Error al cerrar contexto de audio: ${err.message}`, 1);
             }
             audioContextRef.current = null;
         }
@@ -309,18 +309,18 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
         setMicrophoneState('');
         setDetectorState('');
       
-        debugLog("🎙️ Todos los recursos de audio liberados", 1);
+        debugLog("Todos los recursos de audio liberados", 1);
       
         setTimeout(() => {
             isStoppingRef.current = false;
-            debugLog("🔄 Listo para una nueva grabación", 2);
+            debugLog("Listo para una nueva grabación", 2);
         }, 200);
     };
 
     // Función para calcular si hay silencio basado en el buffer de audio
     const calculateSilenceFromBuffer = () => {
         if (audioLevelsBufferRef.current.length < 5) {
-            debugLog('⚠️ Buffer de audio insuficiente para calcular silencio', 2);
+            debugLog('Buffer de audio insuficiente para calcular silencio', 2);
             return false;
         }
         
@@ -332,7 +332,7 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
         
         // Considerar silencio si el promedio está por debajo del umbral
         const isSilent = average < SILENCE_THRESHOLD;
-        debugLog(`🔍 Análisis de buffer: Promedio=${average.toFixed(2)}, Umbral=${SILENCE_THRESHOLD}, Silencio=${isSilent ? 'SÍ' : 'NO'}`, 2);
+        debugLog(`Análisis de buffer: Promedio=${average.toFixed(2)}, Umbral=${SILENCE_THRESHOLD}, Silencio=${isSilent ? 'SÍ' : 'NO'}`, 2);
         
         return isSilent;
     };
@@ -347,18 +347,18 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
             return;
         }
         
-        debugLog('▶️ INICIANDO GRABACIÓN...', 1);
-        debugLog(`📝 Navegador: ${navigator.userAgent}`, 1);
+        debugLog('▶INICIANDO GRABACIÓN...', 1);
+        debugLog(`Navegador: ${navigator.userAgent}`, 1);
         
         // Verificar soporte de AudioContext y MediaRecorder al iniciar
         if (!window.AudioContext && !window.webkitAudioContext) {
-            debugLog('❌ ERROR: AudioContext no está soportado en este navegador', 1);
+            debugLog('ERROR: AudioContext no está soportado en este navegador', 1);
             setError('Tu navegador no soporta AudioContext, necesario para la detección de silencio.');
             return;
         }
         
         if (!window.MediaRecorder) {
-            debugLog('❌ ERROR: MediaRecorder no está soportado en este navegador', 1);
+            debugLog('ERROR: MediaRecorder no está soportado en este navegador', 1);
             setError('Tu navegador no soporta la grabación de audio.');
             return;
         }
@@ -387,20 +387,20 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
         rawLevelsRef.current = [];
         
         try {
-            debugLog('🎤 Solicitando acceso al micrófono...', 1);
+            debugLog('Solicitando acceso al micrófono...', 1);
             setMicrophoneState('Solicitando acceso...');
             
             // Listar dispositivos disponibles
             try {
                 const devices = await navigator.mediaDevices.enumerateDevices();
                 const audioInputs = devices.filter(device => device.kind === 'audioinput');
-                debugLog(`📱 Dispositivos de audio disponibles: ${audioInputs.length}`, 1);
+                debugLog(`Dispositivos de audio disponibles: ${audioInputs.length}`, 1);
                 
                 audioInputs.forEach((device, index) => {
-                    debugLog(`📱 Micrófono ${index + 1}: ${device.label || 'Sin nombre'} (${device.deviceId.substring(0, 8)}...)`, 1);
+                    debugLog(`Micrófono ${index + 1}: ${device.label || 'Sin nombre'} (${device.deviceId.substring(0, 8)}...)`, 1);
                 });
             } catch (err) {
-                debugLog(`⚠️ No se pudieron enumerar dispositivos: ${err.message}`, 1);
+                debugLog(`No se pudieron enumerar dispositivos: ${err.message}`, 1);
             }
             
             // Solicitar acceso al micrófono con opciones avanzadas
@@ -414,22 +414,22 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
                 } 
             });
             
-            debugLog('✅ Acceso al micrófono concedido', 1);
+            debugLog('Acceso al micrófono concedido', 1);
             setMicrophoneState('Acceso concedido');
             
             // Mostrar información sobre el stream de audio
             const audioTracks = stream.getAudioTracks();
-            debugLog(`🎤 Tracks de audio: ${audioTracks.length}`, 1);
+            debugLog(`Tracks de audio: ${audioTracks.length}`, 1);
             
             if (audioTracks.length > 0) {
                 const track = audioTracks[0];
-                debugLog(`🎤 Track principal: ${track.label} - Estado: ${track.readyState}`, 1);
+                debugLog(`Track principal: ${track.label} - Estado: ${track.readyState}`, 1);
                 
                 try {
                     const settings = track.getSettings();
-                    debugLog(`🎤 Configuración: Canal=${settings.channelCount || 'N/A'}, Frecuencia=${settings.sampleRate || 'N/A'}Hz`, 1);
+                    debugLog(`Configuración: Canal=${settings.channelCount || 'N/A'}, Frecuencia=${settings.sampleRate || 'N/A'}Hz`, 1);
                 } catch (err) {
-                    debugLog(`⚠️ No se pudieron obtener ajustes del track: ${err.message}`, 1);
+                    debugLog(`No se pudieron obtener ajustes del track: ${err.message}`, 1);
                 }
             }
             
@@ -437,7 +437,7 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
             streamRef.current = stream;
             
             // Crear MediaRecorder con la configuración más compatible
-            debugLog('📼 Creando MediaRecorder...', 1);
+            debugLog('Creando MediaRecorder...', 1);
             
             // Verificar los tipos MIME soportados
             const mimeTypes = [
@@ -452,13 +452,13 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
             for (const type of mimeTypes) {
                 if (MediaRecorder.isTypeSupported(type)) {
                     selectedMimeType = type;
-                    debugLog(`📼 Tipo MIME soportado: ${type}`, 1);
+                    debugLog(`Tipo MIME soportado: ${type}`, 1);
                     break;
                 }
             }
             
             if (!selectedMimeType) {
-                debugLog('⚠️ Ningún tipo MIME soportado, usando el predeterminado', 1);
+                debugLog('Ningún tipo MIME soportado, usando el predeterminado', 1);
                 selectedMimeType = 'audio/webm;codecs=opus';
             }
             
@@ -467,35 +467,35 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
                 audioBitsPerSecond: 128000
             });
             
-            debugLog(`📼 MediaRecorder creado con formato: ${recorder.mimeType}`, 1);
+            debugLog(`MediaRecorder creado con formato: ${recorder.mimeType}`, 1);
             
             const chunks = [];
 
             recorder.ondataavailable = (e) => {
                 if (e.data.size > 0) {
-                    debugLog(`📊 Datos de audio disponibles: ${(e.data.size / 1024).toFixed(2)} KB`, 2);
+                    debugLog(`Datos de audio disponibles: ${(e.data.size / 1024).toFixed(2)} KB`, 2);
                     chunks.push(e.data);
                     setAudioChunks(chunks);
                 } else {
-                    debugLog('⚠️ Evento ondataavailable sin datos', 2);
+                    debugLog('Evento ondataavailable sin datos', 2);
                 }
             };
 
             recorder.onstop = () => {
                 // Verificar si ya hemos procesado este audio para evitar procesamiento duplicado
                 if (hasProcessedAudioRef.current) {
-                    debugLog('⚠️ Audio ya procesado, ignorando evento onstop duplicado', 1);
+                    debugLog('Audio ya procesado, ignorando evento onstop duplicado', 1);
                     return;
                 }
                 
                 // Marcar como procesado para evitar duplicados
                 hasProcessedAudioRef.current = true;
                 
-                debugLog('🔄 Procesando audio grabado...', 1);
+                debugLog('Procesando audio grabado...', 1);
                 
                 // Verificar si tenemos chunks
                 if (chunks.length === 0) {
-                    debugLog('❌ ERROR: No hay chunks de audio grabados', 1);
+                    debugLog('ERROR: No hay chunks de audio grabados', 1);
                     setError('No se pudo grabar audio. Por favor, verifica que tu micrófono esté funcionando correctamente.');
                     isStoppingRef.current = false;
                     return;
@@ -510,7 +510,7 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
                 const blob = new Blob(chunks, { type: 'audio/wav' });
                 window.recordedAudioBlob = blob;
                 const blobSizeKB = (blob.size / 1024).toFixed(2);
-                debugLog(`💾 Blob de audio creado: ${blobSizeKB} KB`, 1);
+                debugLog(`Blob de audio creado: ${blobSizeKB} KB`, 1);
                 
                 // Crear una URL para el blob
                 const audioUrl = URL.createObjectURL(blob);
@@ -547,8 +547,8 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
                     const durationSecs = audioElement.duration.toFixed(2);
                                        
                     // Imprimir resumen de datos del audio guardado
-                    debugLog(`✅ AUDIO GUARDADO EXITOSAMENTE`, 1);
-                    debugLog(`📊 RESUMEN DEL AUDIO:`, 1);
+                    debugLog(`AUDIO GUARDADO EXITOSAMENTE`, 1);
+                    debugLog(`RESUMEN DEL AUDIO:`, 1);
                     debugLog(`   - Tamaño: ${blobSizeKB} KB`, 1);
                     debugLog(`   - Duración: ${durationSecs} segundos`, 1);
                     debugLog(`   - Formato: ${recorder.mimeType}`, 1);
@@ -594,15 +594,15 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
                     
                     // Programar reproducción del audio después de 2 segundos
                     setTimeout(() => {
-                        debugLog('🔊 REPRODUCIENDO AUDIO GRABADO...', 1);
+                        debugLog('REPRODUCIENDO AUDIO GRABADO...', 1);
                         const playbackAudio = new Audio(audioUrl);
                         
                         playbackAudio.onplay = () => {
-                            debugLog('▶️ Reproducción del audio grabado iniciada', 1);
+                            debugLog('▶Reproducción del audio grabado iniciada', 1);
                         };
                         
                         playbackAudio.onended = () => {
-                            debugLog('⏹️ Reproducción del audio grabado finalizada', 1);
+                            debugLog('Reproducción del audio grabado finalizada', 1);
                             URL.revokeObjectURL(audioUrl);
                         
                             // Ejecutar código async dentro de una IIFE
@@ -613,13 +613,13 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
                         };
                         
                         playbackAudio.onerror = (error) => {
-                            debugLog(`❌ Error al reproducir el audio grabado: ${error}`, 1);
+                            debugLog(`Error al reproducir el audio grabado: ${error}`, 1);
                             URL.revokeObjectURL(audioUrl);
                         };
                         
                         // Iniciar reproducción
                         playbackAudio.play().catch(error => {
-                            debugLog(`❌ Error al iniciar la reproducción: ${error}`, 1);
+                            debugLog(`Error al iniciar la reproducción: ${error}`, 1);
                         });
                     }, 2000); // 2 segundos de espera
                 });
@@ -629,18 +629,18 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
                     playPredefinedMessage('voiceRecordingComplete');
                 } catch (error) {
                     console.error('Error al reproducir mensaje de grabación completa:', error);
-                    debugLog(`❌ Error al reproducir mensaje de grabación completa: ${error.message}`, 1);
+                    debugLog(`Error al reproducir mensaje de grabación completa: ${error.message}`, 1);
                 }
                 
                 // Después de un tiempo, permitir nuevas grabaciones
                 setTimeout(() => {
-                    debugLog('🔄 Listo para una nueva grabación', 2);
+                    debugLog('Listo para una nueva grabación', 2);
                     isStoppingRef.current = false;
                 }, 1500);
             };
 
             recorder.onerror = (event) => {
-                debugLog(`❌ ERROR en MediaRecorder: ${event.error}`, 1);
+                debugLog(`ERROR en MediaRecorder: ${event.error}`, 1);
                 setError(`Error en la grabación: ${event.error || 'Error desconocido'}`);
             };
 
@@ -649,11 +649,11 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
             mediaRecorderRef.current = recorder;
             
             // Reproducir el mensaje de grabación (una sola vez gracias al servicio mejorado)
-            debugLog('🔊 Reproduciendo mensaje de instrucción...', 1);
+            debugLog('Reproduciendo mensaje de instrucción...', 1);
             await playPredefinedMessage('voiceRecordingPrompt');
             
             // Iniciar la grabación
-            debugLog('📼 Iniciando MediaRecorder...', 1);
+            debugLog('Iniciando MediaRecorder...', 1);
             recorder.start(500); // Solicitar datos cada 500ms para mayor frecuencia
             setIsRecording(true);
             
@@ -662,12 +662,12 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
                 if (!hasPlayedBeepRef.current && !isStoppingRef.current) {
                     hasPlayedBeepRef.current = true;
                     try {
-                        debugLog('🔊 Reproduciendo beep...', 1);
+                        debugLog('Reproduciendo beep...', 1);
                         await playBeep();
-                        debugLog('🔊 Beep reproducido, el usuario puede comenzar a hablar', 1);
+                        debugLog('Beep reproducido, el usuario puede comenzar a hablar', 1);
                     } catch (error) {
                         console.error('Error al reproducir beep:', error);
-                        debugLog(`❌ Error al reproducir beep: ${error.message}`, 1);
+                        debugLog(`Error al reproducir beep: ${error.message}`, 1);
                     }
                 }
             }, 500);
@@ -677,14 +677,14 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
                 onStartRecording();
             }
             
-            debugLog('🎙️ Grabación iniciada correctamente', 1);
+            debugLog('Grabación iniciada correctamente', 1);
             
             // Configurar detector de silencio mejorado
             configureSimpleDetector(stream);
             
         } catch (err) {
             console.error('Error al acceder al micrófono:', err);
-            debugLog(`❌ ERROR AL ACCEDER AL MICRÓFONO: ${err.message}`, 1);
+            debugLog(`ERROR AL ACCEDER AL MICRÓFONO: ${err.message}`, 1);
             
             if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
                 setError('Permiso para usar el micrófono denegado. Por favor, acepta el permiso y vuelve a intentarlo.');
@@ -709,11 +709,11 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
 
     // Configurar temporizador máximo como respaldo
     const configureBackupTimer = () => {
-        debugLog('⏱️ Configurando tiempo máximo de grabación (10s) como respaldo', 1);
+        debugLog('Configurando tiempo máximo de grabación (10s) como respaldo', 1);
         setDetectorState('Usando temporizador de respaldo');
         
         recordingTimerRef.current = setTimeout(() => {
-            debugLog('⏱️ TIEMPO MÁXIMO DE GRABACIÓN ALCANZADO (10s)', 1);
+            debugLog('TIEMPO MÁXIMO DE GRABACIÓN ALCANZADO (10s)', 1);
             safeStopRecording('Tiempo máximo');
         }, 10000);
     };
@@ -721,7 +721,7 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
     // Detector simplificado usando AnimationFrame
     const configureSimpleDetector = (stream) => {
         try {
-            debugLog("🔊 Configurando detector de silencio simplificado...", 1);
+            debugLog("Configurando detector de silencio simplificado...", 1);
             setDetectorState('Configurando...');
         
             audioContextRef.current = new (window.AudioContext || window.webkitAudioContext)();
@@ -741,13 +741,13 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
         
             // Esperamos a que se termine el beep y se inicie grabación completamente
             setTimeout(() => {
-                debugLog("🔊 Iniciando bucle de detección con nuevas configuraciones...", 1);
-                debugLog(`📊 Configuración: SILENCE_THRESHOLD=${SILENCE_THRESHOLD}, VOICE_THRESHOLD=${VOICE_THRESHOLD}, FFT=${analyser.fftSize}`, 1);
-                debugLog(`📊 Frames para silencio: ${FRAMES_TO_CONSIDER_SILENCE}, Timeout silencio: ${SILENCE_TIMEOUT_MS}ms`, 1);
+                debugLog("Iniciando bucle de detección con nuevas configuraciones...", 1);
+                debugLog(`Configuración: SILENCE_THRESHOLD=${SILENCE_THRESHOLD}, VOICE_THRESHOLD=${VOICE_THRESHOLD}, FFT=${analyser.fftSize}`, 1);
+                debugLog(`Frames para silencio: ${FRAMES_TO_CONSIDER_SILENCE}, Timeout silencio: ${SILENCE_TIMEOUT_MS}ms`, 1);
         
                 animationFrameRef.current = requestAnimationFrame(function checkVolume() {
                     if (!isRecordingRef.current || isStoppingRef.current) {
-                        debugLog("🛑 Bucle de detección detenido porque se está deteniendo o ya no se graba", 1);
+                        debugLog("Bucle de detección detenido porque se está deteniendo o ya no se graba", 1);
                         return;
                     }
         
@@ -762,7 +762,7 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
                     }
         
                     const average = nonZero > 0 ? sum / nonZero : 0;
-                    debugLog(`📈 Nivel promedio: ${average.toFixed(2)}`, 2);
+                    debugLog(`Nivel promedio: ${average.toFixed(2)}`, 2);
         
                     // Actualizar UI
                     if (Math.abs(volumeAverageRef.current - average) > 1) {
@@ -781,7 +781,7 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
                         if (!voiceDetected) {
                             voiceDetected = true;
                             hasVoiceBeenDetectedRef.current = true;
-                            debugLog("🗣️ VOZ DETECTADA", 1);
+                            debugLog("VOZ DETECTADA", 1);
                             setDetectorState(`Voz detectada (${average.toFixed(1)})`);
                         }
                         
@@ -794,7 +794,7 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
                             clearTimeout(silenceTimeoutRef.current);
                             silenceTimeoutRef.current = null;
                             setSilenceDetected(false);
-                            debugLog("🔊 Sonido reanudado, cancelando timeout", 2);
+                            debugLog("Sonido reanudado, cancelando timeout", 2);
                         }
                     } 
                     // Detección de silencio mejorada
@@ -804,13 +804,13 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
                         
                         // Solo considerar silencio después de un período mínimo de voz activa
                         if (activeAudioCounter > 10 && silenceCounter >= FRAMES_TO_CONSIDER_SILENCE && !silenceTimeoutRef.current) {
-                            debugLog(`🔇 SILENCIO DETECTADO (${silenceCounter} frames) después de ${activeAudioCounter} frames de audio activo`, 1);
+                            debugLog(`SILENCIO DETECTADO (${silenceCounter} frames) después de ${activeAudioCounter} frames de audio activo`, 1);
                             setSilenceDetected(true);
                             setDetectorState(`Silencio detectado (${silenceCounter} frames, nivel: ${average.toFixed(1)})`);
                             
                             silenceTimeoutRef.current = setTimeout(() => {
-                                debugLog("⏱️ FINALIZANDO POR SILENCIO", 1);
-                                debugLog(`📊 Resumen: Frames activos=${activeAudioCounter}, Frames silencio=${silenceCounter}, Último nivel=${average.toFixed(1)}`, 1);
+                                debugLog("FINALIZANDO POR SILENCIO", 1);
+                                debugLog(`Resumen: Frames activos=${activeAudioCounter}, Frames silencio=${silenceCounter}, Último nivel=${average.toFixed(1)}`, 1);
                                 safeStopRecording("Silencio detectado automáticamente");
                             }, SILENCE_TIMEOUT_MS);
                         }
@@ -825,7 +825,7 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
                             clearTimeout(silenceTimeoutRef.current);
                             silenceTimeoutRef.current = null;
                             setSilenceDetected(false);
-                            debugLog("🔊 Sonido de bajo nivel detectado, cancelando timeout", 2);
+                            debugLog("Sonido de bajo nivel detectado, cancelando timeout", 2);
                         }
                     }
         
@@ -836,8 +836,8 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
             // Configurar temporizador máximo de respaldo (por si acaso)
             configureBackupTimer();
         } catch (err) {
-            console.error("❌ Error al configurar el detector de silencio:", err);
-            debugLog(`❌ ERROR AL CONFIGURAR DETECTOR: ${err.message}`, 1);
+            console.error("Error al configurar el detector de silencio:", err);
+            debugLog(`ERROR AL CONFIGURAR DETECTOR: ${err.message}`, 1);
             setDetectorState(`Error: ${err.message}`);
             
             // Usar solo el temporizador de respaldo
@@ -847,30 +847,30 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
 
     const handleStopRecording = (e) => {
         if (e) e.preventDefault();
-        debugLog('🛑 Deteniendo grabación manualmente (botón)', 1);
+        debugLog('Deteniendo grabación manualmente (botón)', 1);
         safeStopRecording('Manual (botón)');
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        debugLog('📤 Enviando grabación...', 1);
+        debugLog('Enviando grabación...', 1);
         if (!recordingSuccess) {
-            debugLog('⚠️ Error: grabación no completada', 1);
+            debugLog('Error: grabación no completada', 1);
             setError('Por favor, completa la grabación antes de enviar el formulario.');
             return;
         }
 
         try {
-            debugLog('🔄 Procesando la grabación para envío...', 1);
+            debugLog('Procesando la grabación para envío...', 1);
             const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
-            debugLog(`💾 Blob final creado: ${(audioBlob.size / 1024).toFixed(2)} KB`, 1);
+            debugLog(`Blob final creado: ${(audioBlob.size / 1024).toFixed(2)} KB`, 1);
             onRecordingComplete(audioBlob);
             setRecordingSuccess(false);
             setError('');
-            debugLog('✅ Grabación procesada correctamente', 1);
+            debugLog('Grabación procesada correctamente', 1);
         } catch (err) {
             console.error('Error al procesar la grabación:', err);
-            debugLog(`❌ Error al procesar la grabación: ${err.message}`, 1);
+            debugLog(`Error al procesar la grabación: ${err.message}`, 1);
             setError('Hubo un error al procesar la grabación. Por favor, inténtalo más tarde.');
         }
     };
@@ -878,7 +878,7 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
     // Agregar el efecto para autoStart
     useEffect(() => {
         if (typeof autoStart !== 'undefined' && autoStart && !isRecording) {
-            debugLog('🚦 autoStart activo, iniciando grabación automáticamente', 1);
+            debugLog('autoStart activo, iniciando grabación automáticamente', 1);
             handleStartRecording();
         }
         // eslint-disable-next-line
