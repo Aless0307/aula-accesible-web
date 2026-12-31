@@ -1,7 +1,7 @@
 // Configuración del entorno
 const ENV = {
     development: {
-        API_URL: 'http://localhost:8003',
+        API_URL: import.meta.env.VITE_API_URL || 'http://localhost:8003',
         FRONTEND_URL: 'http://localhost:5173',
         AWS_REGION: 'us-east-1',
         GROQ_API_URL: 'https://api.groq.com/v1',
@@ -9,7 +9,7 @@ const ENV = {
         ACTIVATION_PHRASE: 'hey asistente'
     },
     production: {
-        API_URL: 'https://dawbackend-production.up.railway.app',
+        API_URL: import.meta.env.VITE_API_URL || 'https://dawbackend-production.up.railway.app',
         FRONTEND_URL: 'https://daw-frontend.vercel.app',
         AWS_REGION: 'us-east-1',
         GROQ_API_URL: 'https://api.groq.com/v1',

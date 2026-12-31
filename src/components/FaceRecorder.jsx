@@ -1,3 +1,4 @@
+import { config } from '../config';
 import React, { useState, useRef, useEffect } from 'react';
 import './FaceRecorder.css';
 import { useNavigate } from 'react-router-dom';
@@ -178,7 +179,7 @@ const FaceRecorder = ({ onPhotoComplete, onStartCapture, onStopCapture }) => {
                         console.warn("⚠️ No se encontró el audio en memoria");
                     }
 
-                    fetch("http://localhost:8003/auth/register", {
+                    fetch(`${config.API_URL}/auth/register`, {
                         method: "POST",
                         body: formData
                     })

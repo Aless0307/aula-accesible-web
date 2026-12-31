@@ -1,7 +1,8 @@
 import axios from 'axios';
+import { config } from '../config';
 
 const instance = axios.create({
-    baseURL: 'https://dawbackend-production.up.railway.app',
+    baseURL: config.API_URL,
     withCredentials: true,
     timeout: 10000,
     headers: {

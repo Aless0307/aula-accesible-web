@@ -1,33 +1,30 @@
-# React + Vite
+# Plataforma para personas ciegas · Interfaz
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+<img src="docs/banner.svg" width="100%" alt="Plataforma para personas ciegas: se entra con la voz, el rostro o una contraseña en braille.">
 
-Currently, two official plugins are available:
+<p>
+<img src="docs/tec/react.svg" height="36" alt="React">
+<img src="docs/tec/tailwind.svg" height="36" alt="Tailwind">
+<img src="docs/tec/javascript.svg" height="36" alt="JavaScript">
+<img src="docs/tec/vite.svg" height="36" alt="Vite">
+<img src="docs/tec/vercel.svg" height="36" alt="Vercel">
+</p>
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Una web para que personas ciegas practiquen lógica de programación. La página lee el problema en voz alta, la persona responde hablando y una IA le explica qué estuvo bien, qué falló y le pone calificación.
 
-## Configuración de Audio para Accesibilidad
+**[Ver la página](https://daw-frontend.vercel.app)** · El servidor está en [daw_backend](https://github.com/Aless0307/daw_backend). Ya no está publicado, así que en la demo se puede recorrer la interfaz, pero no iniciar sesión.
 
-El proyecto utiliza archivos de audio pregrabados para mejorar la accesibilidad, especialmente en el componente de contraseña Braille. Para generar estos archivos:
+## Pensada para usarse sin verla
 
-1. Navega al directorio `daw_backend`:
-   ```
-   cd ../daw_backend
-   ```
+- Se puede entrar con la voz, con el rostro o con una contraseña en braille.
+- La contraseña en braille se dicta: la persona dice qué puntos forman cada letra, "siguiente" para confirmarla y "borrar" si se equivoca. La página repite los puntos, nunca la letra.
+- Las instrucciones y los avisos tienen audio. Los más usados ya vienen grabados en `public/audio`, para que suenen sin esperar al servidor.
 
-2. Ejecuta el script de generación de audio principal:
-   ```
-   npm run generate-audio
-   ```
+## Cómo correrlo
 
-3. Ejecuta el script específico para generar los archivos de audio del Braille:
-   ```
-   npm run generate-braille-audio
-   ```
+```bash
+npm install
+npm run dev
+```
 
-Estos comandos generarán los archivos de audio necesarios en la carpeta `daw_frontend/public/audio/`.
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript and enable type-aware lint rules. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Por defecto busca el servidor en `http://localhost:8003`. Para usar otro, crea un archivo `.env` con `VITE_API_URL=https://tu-servidor`.
