@@ -130,15 +130,6 @@ const FaceLogin = ({ onPhotoComplete, onStartCapture, onStopCapture, onLoginSucc
 
                 // Registrar datos sobre la foto capturada
                 const imageSizeKB = (blob.size / 1024).toFixed(2);
-                console.log("\n%c========== DATOS DE CAPTURA FACIAL ==========", "color: #2196F3; font-weight: bold; font-size: 14px;");
-                console.log("%cFecha y hora: %c" + now.toLocaleString(), "color: #4CAF50; font-weight: bold", "color: #000; font-weight: normal");
-                console.log("%cTamaño: %c" + imageSizeKB + " KB", "color: #4CAF50; font-weight: bold", "color: #000; font-weight: normal");
-                console.log("%cTipo: %c" + blob.type, "color: #4CAF50; font-weight: bold", "color: #000; font-weight: normal");
-                console.log("%cResolución: %c" + canvas.width + "x" + canvas.height + " px", "color: #4CAF50; font-weight: bold", "color: #000; font-weight: normal");
-                console.log("%cEstabilidad: %c" + Math.round((1 - stability/5) * 100) + "%", "color: #4CAF50; font-weight: bold", "color: #000; font-weight: normal");
-                console.log("%cLuminosidad: %c" + Math.round(lightLevel) + "%", "color: #4CAF50; font-weight: bold", "color: #000; font-weight: normal");
-                console.log("%cUbicación temporal: %c" + blobUrl, "color: #4CAF50; font-weight: bold", "color: #000; font-weight: normal");
-                console.log("%c===============================================", "color: #2196F3; font-weight: bold; font-size: 14px;");
 
                 if (isLogging) {
                     // LOGIN FACIAL
@@ -171,19 +162,10 @@ const FaceLogin = ({ onPhotoComplete, onStartCapture, onStopCapture, onLoginSucc
     // Función asíncrona para manejar el login facial
     async function loginWithFace(formData, email) {
         try {
-            console.log('[FaceLogin] Enviando petición a:', `${config.API_URL}/auth/login_face`);
-            for (let pair of formData.entries()) {
-                if (pair[0] === 'face_photo' && pair[1] instanceof File) {
-                    console.log(`[FaceLogin] FormData: ${pair[0]} = Archivo: nombre=${pair[1].name}, tamaño=${pair[1].size} bytes, tipo=${pair[1].type}`);
-                } else {
-                    console.log(`[FaceLogin] FormData: ${pair[0]} = ${pair[1]}`);
-                }
-            }
             const response = await fetch(`${config.API_URL}/auth/login_face`, {
                 method: 'POST',
                 body: formData
             });
-            console.log('[FaceLogin] Código de respuesta HTTP:', response.status);
             let data = null;
             try {
                 data = await response.json();

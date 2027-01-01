@@ -1,16 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { checkAuth, login as authLogin, logout as authLogout } from '../utils/auth';
 
-// Función para logging
-const logAuth = (message, data = null) => {
-    const timestamp = new Date().toISOString();
-    if (data) {
-        console.log(`[${timestamp}] AUTH: ${message}`, data);
-    } else {
-        console.log(`[${timestamp}] AUTH: ${message}`);
-    }
-};
-
 const AuthContext = createContext(null);
 
 export const useAuth = () => {
@@ -28,7 +18,6 @@ export const AuthProvider = ({ children }) => {
 
     useEffect(() => {
         const initializeAuth = async () => {
-            logAuth('Inicializando autenticación');
             try {
                 // Primero intentar obtener datos de localStorage
                 let userData = localStorage.getItem('user');
@@ -49,25 +38,15 @@ export const AuthProvider = ({ children }) => {
                     }
                 }
                 
-                logAuth('Datos de autenticación encontrados', { 
-                    hasUserData: !!userData, 
-                    hasToken: !!token,
-                    source: token ? (localStorage.getItem('token') ? 'localStorage' : 'sessionStorage') : 'ninguno'
-                });
                 
                 if (userData && token) {
                     const parsedUser = typeof userData === 'string' ? JSON.parse(userData) : userData;
-                    logAuth('Usuario autenticado encontrado', { 
-                        username: parsedUser.username,
-                        email: parsedUser.email
-                    });
                     setUser(parsedUser);
                     
                     // Asegurarse de que el token esté disponible en ambos storages
                     localStorage.setItem('token', token);
                     sessionStorage.setItem('access_token', token);
                 } else {
-                    logAuth('No se encontraron datos de autenticación válidos, limpiando almacenamiento');
                     // Si no hay datos válidos, limpiar todo
                     localStorage.removeItem('user');
                     localStorage.removeItem('token');
@@ -80,7 +59,6 @@ export const AuthProvider = ({ children }) => {
                 setUser(null);
             } finally {
                 setLoading(false);
-                logAuth('Inicialización de autenticación completada', { loading: false });
             }
         };
 
@@ -88,10 +66,6 @@ export const AuthProvider = ({ children }) => {
     }, []);
 
     const login = (userData) => {
-        logAuth('Iniciando proceso de login', { 
-            username: userData.username,
-            email: userData.email
-        });
         
         try {
             // Guardar datos de usuario en ambos storages para consistencia
@@ -114,23 +88,17 @@ export const AuthProvider = ({ children }) => {
             sessionStorage.setItem('username', userData.username);
             sessionStorage.setItem('email', userData.email);
             
-            logAuth('Login exitoso', { 
-                username: userData.username,
-                email: userData.email
-            });
             
             setUser(userObject);
             
             return true;
         } catch (error) {
             console.error('[AUTH] Error durante el login:', error);
-            logAuth('Error durante el login', { error: error.message });
             return false;
         }
     };
 
     const logout = () => {
-        logAuth('Iniciando proceso de logout');
         try {
             // Limpiar datos de autenticación de ambos storages
             localStorage.removeItem('token');
@@ -142,10 +110,8 @@ export const AuthProvider = ({ children }) => {
             sessionStorage.removeItem('sijala');
             
             setUser(null);
-            logAuth('Logout exitoso');
         } catch (error) {
             console.error('[AUTH] Error durante el logout:', error);
-            logAuth('Error durante el logout', { error: error.message });
         }
     };
 

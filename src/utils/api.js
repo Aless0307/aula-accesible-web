@@ -6,7 +6,6 @@ const getAuthTokenFromStorage = () => {
     if (!token) {
         token = sessionStorage.getItem('access_token');
     }
-    // console.log("getAuthTokenFromStorage found token:", !!token);
     return token;
 };
 
@@ -45,7 +44,6 @@ const fetchAuthenticated = async (endpoint, options = {}) => {
 
 
     const url = `${API_BASE_URL}${endpoint}`;
-    console.log(`Calling API: ${options.method || 'GET'} ${url}`);
 
     try {
         const response = await fetch(url, {
@@ -69,7 +67,6 @@ const fetchAuthenticated = async (endpoint, options = {}) => {
 
         // Si la respuesta es 204 No Content o similar, no intentar parsear JSON
         if (response.status === 204) {
-             console.log("API call successful (204 No Content).");
              return null; // O un objeto indicando éxito, ej. { success: true }
         }
 
@@ -77,12 +74,10 @@ const fetchAuthenticated = async (endpoint, options = {}) => {
         const contentType = response.headers.get("content-type");
         if (contentType && contentType.includes("application/json")) {
             const data = await response.json();
-            console.log("API call successful. Response data:", data);
             return data;
         } else {
             // Si no es JSON, devolver texto (o manejar como error si siempre esperas JSON)
             const textData = await response.text();
-            console.log("API call successful. Response text data:", textData);
             return textData; // O podrías lanzar un error si esperabas JSON
         }
 
@@ -103,7 +98,6 @@ export const getLogicProblem = async (difficulty = null) => {
 };
 
 export const submitLogicAnswer = async (problemId, answerText) => {
-     console.log("Submitting answer via API:", { problem_id: problemId, answer_text: answerText });
      // URLSearchParams envía como application/x-www-form-urlencoded
      // que FastAPI maneja con Form(...)
      return fetchAuthenticated('/submit_answer', {

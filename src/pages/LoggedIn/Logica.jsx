@@ -1,19 +1,19 @@
 // src/pages/LoggedIn/Logica.jsx (o LogicSectionPage.jsx)
 import React, { useState, useEffect, useCallback, useRef } from 'react'; // Importa useCallback y useRef
 // Importa tus componentes de UI
-import Navbar from '../../components/Navbar'; // <-- Ajusta esta ruta si es necesario
-import SideBar from './Componentes-Iniciado/SideBar'; // <-- Ajusta esta ruta si es necesario
+import Navbar from '../../components/Navbar';
+import SideBar from './Componentes-Iniciado/SideBar';
 // Importa tu componente VoiceRecognition
-import VoiceRecognition from "./Componentes-Iniciado/Micro-enter"; // <-- Ajusta esta ruta si es necesario
+import VoiceRecognition from "./Componentes-Iniciado/Micro-enter";
 // Importa tus funciones de API
 // getAuthenticatedUserFromSession lee el user object de sessionStorage['user'] y lo parsea
-import { getUserProgress, getLogicProblem, submitLogicAnswer, getAuthenticatedUserFromSession } from "../../utils/api"; // <-- Ajusta esta ruta si es necesario
+import { getUserProgress, getLogicProblem, submitLogicAnswer, getAuthenticatedUserFromSession } from "../../utils/api";
 
 
 // ---> IMPORTA TU HOOK DEL CONTEXTO DE AUTENTICACIÓN <---
 // Usamos 'user' y 'loading' del contexto. El token se lee de sessionStorage en api.js.
 // 'user' del contexto nos dirá si el AuthContext considera al usuario logeado.
-import { useAuth } from '../../context/AuthContext'; // <-- ¡AJUSTA LA RUTA A TU CONTEXTO!
+import { useAuth } from '../../context/AuthContext';
 import { use } from 'react';
 
 // TODO: Si usas react-router-dom para navegación de salida, impórtalo aquí
@@ -69,7 +69,6 @@ const speakText = async (text, onEndCallback = null) => {
         console.warn("[speakText] Llamada con texto vacío.");
         if (onEndCallback) onEndCallback(); return null;
     }
-    console.log(`[speakText] Solicitando voz para: "${text.substring(0, 50)}..."`);
     const API_TTS_URL = "http://127.0.0.1:8003/auth/api/logic/tts";
     const token = sessionStorage.getItem('access_token') || localStorage.getItem('token');
     if (!token) {
@@ -86,7 +85,6 @@ const speakText = async (text, onEndCallback = null) => {
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
             body: JSON.stringify({ text: text }),
         });
-        console.log(`[speakText] Fetch TTS: ${response.status} ${response.statusText}`);
         if (!response.ok) {
             // ... (tu manejo de error de fetch como estaba) ...
             let errorDetail = `Backend TTS error: ${response.status}`;
@@ -105,7 +103,6 @@ const speakText = async (text, onEndCallback = null) => {
         const cleanupAndCallback = () => {
             if (hasEndedOrErrored) return;
             hasEndedOrErrored = true;
-            console.log("[speakText] cleanupAndCallback: Revocando URL del Blob:", audioUrl);
             if (audioUrl) URL.revokeObjectURL(audioUrl);
             if (onEndCallback && typeof onEndCallback === 'function') {
                 onEndCallback();
@@ -113,7 +110,6 @@ const speakText = async (text, onEndCallback = null) => {
         };
 
         audio.onended = () => {
-            console.log("[speakText] Audio playback finished via onended.");
             cleanupAndCallback();
         };
 
@@ -126,9 +122,7 @@ const speakText = async (text, onEndCallback = null) => {
         };
 
         // Reproducir el audio
-        console.log("[speakText] Intentando audio.play() para:", audioUrl);
         await audio.play(); // Usar await aquí para capturar el error de forma más directa
-        console.log("[speakText] audio.play() promesa resuelta (reproducción probablemente iniciada).");
         // No llamar cleanupAndCallback aquí, se llamará en onended o onerror
 
         return audio; // Devolver el objeto Audio
@@ -141,7 +135,6 @@ const speakText = async (text, onEndCallback = null) => {
         }
         // Asegurar limpieza si audioUrl fue creado
         if (audioUrl && audioContextForCleanup) { // Usar audioContextForCleanup para evitar problemas de scope
-            console.log("[speakText] Limpiando Blob URL en catch general:", audioUrl);
             URL.revokeObjectURL(audioUrl);
         }
         if (onEndCallback && typeof onEndCallback === 'function') { onEndCallback(); }
@@ -162,7 +155,6 @@ const handleInteractionErrorHelper = (errorMsg, setProblemError, setInteractionS
      speakText(`Error del sistema: ${errorMsg}. Por favor, intenta de nuevo o sal con Escape.`, () => {
           if(navigateToLogin && navigate){
               // Implementar navegación de salida aquí si es un error de autenticación
-              console.log("[LogicPage] Redirecting to login after auth error.");
               navigate('/login'); // Ejemplo con react-router-dom
               // logout(); // Si la redirección también implica limpiar sesión actual
           }
@@ -182,8 +174,6 @@ export const LogicSectionPage = () => {
    // 'user' del contexto nos dirá si el AuthContext considera al usuario logeado.
    const { user, loading: authLoading, logout } = useAuth();
    // Opcional: Loguear si el token existe en sessionStorage (para depuración)
-   console.log("[LogicPage] Auth State (from Context):", { user: user?.email, authLoading });
-   console.log("[LogicPage] Token State (from SessionStorage):", sessionStorage.getItem('access_token') ? 'exists' : 'null');
 
 
   // TODO: Si usas react-router-dom para navegación de salida, inicializa el hook aquí
@@ -213,7 +203,6 @@ export const LogicSectionPage = () => {
   const speakAndStopOthers = useCallback(async (text, onEndCallback = null) => {
       // 1. Detener cualquier audio que se esté reproduciendo a través de esta referencia
       if (audioRef.current) {
-          console.log("[speakAndStopOthers] Deteniendo audio previo.");
           audioRef.current.pause(); // Pausar
           audioRef.current.currentTime = 0; // Resetear tiempo (opcional)
            // No limpiamos la referencia ni el URL aquí, speakText lo hará al terminar/error si devuelve el objeto audio.
@@ -237,7 +226,7 @@ export const LogicSectionPage = () => {
     // --- Helper para manejar errores de flujo de interacción (Usar useCallback) ---
     const handleInteractionError = useCallback((errorMsg, navigateToLogin = false) => {
         // Pasa null por navigate si no lo usas/necesitas aquí, o pasa el hook navigate si lo usas:
-        // const navigate = useNavigate(); // <--- Descomentar si usas react-router-dom
+        // const navigate = useNavigate();
         handleInteractionErrorHelper(errorMsg, setProblemError, setInteractionState, speakText, navigateToLogin, null); // O pasa 'navigate' si lo tienes
     }, [setProblemError, setInteractionState, speakText]); // Dependencias necesarias para el hook useCallback (añadir navigate si se usa)
 
@@ -265,25 +254,22 @@ export const LogicSectionPage = () => {
   const loadProgress = useCallback(async () => {
          // SOLO ejecutar la llamada a la API si estamos en el estado correcto (LOADING_PROGRESS)
          if (interactionState !== INTERACTION_STATES.LOADING_PROGRESS) {
-              console.log(`[LogicPage] loadProgress API call skipped. State is ${interactionState}.`);
               return; // No hacer la llamada API si no estamos en el estado LOADING_PROGRESS
          }
          // Si ya tenemos progreso y no estamos en un estado que requiera recarga (ej. después de resolver)
          // podemos saltar la llamada API, pero debemos asegurar la transición al siguiente estado.
          if (userProgress && (interactionState !== INTERACTION_STATES.ERROR && interactionState !== INTERACTION_STATES.POST_FEEDBACK_CHOICES)) {
-              console.log("[LogicPage] Progress already loaded. Skipping API call.");
                // Si estábamos en LOADING_PROGRESS pero ya teníamos datos, pasar a mostrar.
                setInteractionState(INTERACTION_STATES.SHOWING_PROGRESS);
               return;
          }
 
 
-         console.log("[LogicPage] Executing actual progress API call.");
          // El estado ya debe ser LOADING_PROGRESS al llegar aquí.
 
          // Verificamos ANTES de la llamada API que los datos de auth estén en SessionStorage.
          // La función getUserProgress (en api.js) también lo verifica internamente llamando a getAuthTokenFromSession.
-         if (!isAuthDataReadyForFlow()) { // <-- Usamos la nueva verificación aquí
+         if (!isAuthDataReadyForFlow()) {
               console.error("[LogicPage] loadProgress API call attempted without sufficient auth data in SessionStorage!");
                // Esto no debería pasar si el flujo de estados es correcto, pero es una seguridad.
               handleInteractionError("No se encontraron datos de inicio de sesión válidos. Por favor, inicia sesión de nuevo.", true); // Redirigir/error
@@ -295,7 +281,6 @@ export const LogicSectionPage = () => {
            // LLAMADA API - SIN PASAR TOKEN (ya lo obtiene internamente de sessionStorage)
            const progressData = await getUserProgress();
            setUserProgress(progressData);
-           console.log("[LogicPage] Progress API call successful.");
            setInteractionState(INTERACTION_STATES.SHOWING_PROGRESS); // Transición después de cargar
 
          } catch (error) {
@@ -315,15 +300,13 @@ export const LogicSectionPage = () => {
   // --- useEffect para la Inicialización (Controla el flujo inicial IDLE -> OFFERING_CHOICES o ERROR) ---
   // Este efecto solo reacciona a cambios en el estado de autenticación y al estado IDLE
   useEffect(() => {
-      console.log("[LogicPage] Auth state or interactionState changed.", { user: user?.email, authLoading, interactionState });
 
       // Si Auth context termina de cargar Y estamos en el estado inicial IDLE
       if (!authLoading && interactionState === INTERACTION_STATES.IDLE) {
           // Check if required auth data EXISTS IN SESSIONSTORAGE para iniciar el flujo
-          if (isAuthDataReadyForFlow()) { // <-- Usamos la nueva verificación
+          if (isAuthDataReadyForFlow()) {
             // Datos de autenticación necesarios encontrados en SessionStorage, START the flow
-            console.log("[LogicPage] Auth finished, auth data found in SessionStorage. Offering initial choices.");
-            setInteractionState(INTERACTION_STATES.OFFERING_CHOICES); // <-- CAMBIO CLAVE: Ir directo a ofrecer opciones
+            setInteractionState(INTERACTION_STATES.OFFERING_CHOICES);
             
           } else {
             // Auth finished loading, but NO required data found in SessionStorage. User is NOT authenticated for this section.
@@ -338,7 +321,6 @@ export const LogicSectionPage = () => {
         else {
             // Auth finished loading, but we are NOT in IDLE state.
             // This means the flow was already started (or in ERROR etc.). Do nothing in this effect.
-            console.log(`[LogicPage] Auth finished, but state is ${interactionState}. Initial load already handled.`);
         }
       }
       // If authLoading is true, the component is still initializing auth, do nothing in this effect yet.
@@ -351,7 +333,6 @@ export const LogicSectionPage = () => {
   // Su lógica interna sigue llamando a loadProgress API call cuando el estado es LOADING_PROGRESS
   useEffect(() => {
        if (interactionState === INTERACTION_STATES.LOADING_PROGRESS) {
-           console.log("[LogicPage] Entering LOADING_PROGRESS state. Initiating API call.");
            loadProgress();
        }
 
@@ -362,7 +343,6 @@ export const LogicSectionPage = () => {
   // Se activa cuando el estado es SHOWING_PROGRESS
   useEffect(() => {
        if (interactionState === INTERACTION_STATES.SHOWING_PROGRESS && userProgress) {
-           console.log("[LogicPage] Entering SHOWING_PROGRESS state. Reading progress.");
            // LINE 231 (CORRECTED): Ensure correct template literal syntax
            let progressText = `Tu progreso. Total resueltos: ${userProgress.total_solved}. Promedio general: ${userProgress.overall_average_grade !== null ? userProgress.overall_average_grade.toFixed(2) : 'N/A'}. `;
            Object.entries(userProgress.progress_by_difficulty).forEach(([level, data]) => {
@@ -370,7 +350,6 @@ export const LogicSectionPage = () => {
            });
            // Leer el progreso y, al terminar, pasar al estado OFFERING_CHOICES
            speakAndStopOthers(progressText, () => {
-                console.log("[LogicPage] Reading progress finished. Offering choices.");
                 setInteractionState(INTERACTION_STATES.OFFERING_CHOICES); // Transición después de leer
            });
 
@@ -380,7 +359,6 @@ export const LogicSectionPage = () => {
 
 // --- Función para cargar un nuevo problema ---
 const loadNewProblem = useCallback(async (difficulty = null) => {
-    console.log(`[LogicPage] loadNewProblem - INICIO. Dificultad: ${difficulty}. Estado actual de interacción: ${interactionState}`);
 
     // Verificamos que los datos de auth estén en SessionStorage antes de intentar API call
     if (!isAuthDataReadyForFlow()) {
@@ -395,33 +373,29 @@ const loadNewProblem = useCallback(async (difficulty = null) => {
         return;
     }
 
-    console.log("[LogicPage] loadNewProblem - Estableciendo estado a LOADING_PROBLEM y reseteando estados relevantes.");
     setInteractionState(INTERACTION_STATES.LOADING_PROBLEM); // Nuevo estado: Cargando problema
     setProblemError(null); // Limpiar errores anteriores de problema/no hay problemas
     setCurrentProblem(null); // Limpiar problema anterior
-    console.log("[LogicPage] loadNewProblem - currentProblem reseteado a null."); // LOG CLAVE
+     // LOG CLAVE
     setRecognizedText(''); // Limpiar input anterior de voz
     setBackendFeedback(''); // Limpiar feedback anterior
     setBackendError(''); // Limpiar errores de submit_answer/reconocimiento
 
     try {
-        console.log("[LogicPage] loadNewProblem - Llamando a getLogicProblem con dificultad:", difficulty);
         const problemData = await getLogicProblem(difficulty);
         // Usar JSON.stringify para ver la estructura completa si es un objeto complejo.
         // Si problemData puede ser undefined o null, tener cuidado con stringify.
-        console.log("[LogicPage] loadNewProblem - Datos recibidos de getLogicProblem:", typeof problemData === 'object' ? JSON.stringify(problemData) : problemData); // LOG CLAVE
+         // LOG CLAVE
 
         if (problemData && problemData._id) { // Asegúrate que aquí es _id
             setCurrentProblem(problemData);
-            console.log("[LogicPage] loadNewProblem - setCurrentProblem EJECUTADO con datos. ID del Problema:", problemData._id); // LOG CLAVE
+             // LOG CLAVE
             setInteractionState(INTERACTION_STATES.PRESENTING_PROBLEM); // Indicar que el problema está listo para ser leído
-            console.log("[LogicPage] loadNewProblem - Estado cambiado a PRESENTING_PROBLEM.");
         } else if (problemData && problemData.message) { // Si tiene un 'message', es el mensaje de no hay problemas
             setCurrentProblem(null); // Asegurar que no haya problema actual
             setProblemError(problemData.message); // Almacenar el mensaje
             console.warn("[LogicPage] loadNewProblem - No hay problemas disponibles. Mensaje:", problemData.message);
             speakAndStopOthers(`Mensaje del sistema. ${problemData.message}`, () => {
-                console.log("[LogicPage] loadNewProblem - Mensaje 'No hay problemas' leído. Cambiando estado a OFFERING_CHOICES.");
                 setInteractionState(INTERACTION_STATES.OFFERING_CHOICES);
             });
         } else {
@@ -448,11 +422,9 @@ const loadNewProblem = useCallback(async (difficulty = null) => {
    // Se activa cuando el estado es PRESENTING_PROBLEM
    useEffect(() => {
         if (interactionState === INTERACTION_STATES.PRESENTING_PROBLEM && currentProblem && currentProblem.text) {
-            console.log("[LogicPage] Entering PRESENTING_PROBLEM state. Reading problem.");
             // Leer el problema y, al terminar, decir al usuario cómo grabar.
             // El estado se mantiene en PRESENTING_PROBLEM hasta que VoiceRecognition actúe (grabe/suelte Enter).
             speakAndStopOthers(`Problema. Dificultad ${currentProblem.difficulty}. ${currentProblem.text}. Presiona y mantén Enter para grabar tu respuesta.`, () => {
-                  console.log("[LogicPage] Instruction to record read.");
                   // No hacemos transición de estado aquí. La transición RECORDING_ANSWER
                   // la manejará handleListeningStatusChange (if implementamos la prop).
             });
@@ -466,7 +438,7 @@ const loadNewProblem = useCallback(async (difficulty = null) => {
     // Es llamada desde handleTextRecognized cuando el estado es PRESENTING_PROBLEM y hay texto
     const handleAnswerSubmission = useCallback(async (answerText, problemId) => {
          // Verificamos que los datos de auth estén en SessionStorage antes de intentar API call
-         if (!isAuthDataReadyForFlow() || !problemId || !answerText) { // <-- Usamos la nueva verificación
+         if (!isAuthDataReadyForFlow() || !problemId || !answerText) {
              handleInteractionError("Faltan datos (autenticación o respuesta/problema) para enviar la respuesta.");
              setInteractionState(INTERACTION_STATES.ERROR); // Asegurarse de ir a ERROR si faltan datos
              return;
@@ -484,13 +456,12 @@ const loadNewProblem = useCallback(async (difficulty = null) => {
 
          try {
            // LLAMADA API - SIN PASAR TOKEN (ya lo obtiene internamente)
-           const feedbackResponse = await submitLogicAnswer(problemId, answerText); // <-- YA NO PASAMOS TOKEN AQUÍ
+           const feedbackResponse = await submitLogicAnswer(problemId, answerText);
 
            // La respuesta del backend debe tener el formato del LLM: { analysis: "...", grade: X }
            if (feedbackResponse && typeof feedbackResponse.analysis === 'string' && typeof feedbackResponse.grade === 'number') {
                 // Almacenar feedback para mostrar/leer
                 setBackendFeedback(`Análisis: ${feedbackResponse.analysis} \n Calificación: ${feedbackResponse.grade}/10.`); // Añadimos punto final para TTS
-                console.log("[LogicPage] Feedback recibido:", feedbackResponse);
                  // Transición de estado después de recibir feedback
                 setInteractionState(INTERACTION_STATES.SHOWING_FEEDBACK); // Indicar que el feedback está listo para ser leído
 
@@ -524,10 +495,8 @@ const loadNewProblem = useCallback(async (difficulty = null) => {
     // Se activa cuando el estado es SHOWING_FEEDBACK
     useEffect(() => {
        if (interactionState === INTERACTION_STATES.SHOWING_FEEDBACK && backendFeedback) {
-           console.log("[LogicPage] Entering SHOWING_FEEDBACK state. Reading feedback.");
            // Leer feedback y, al terminar, pasar al estado POST_FEEDBACK_CHOICES
-            speakAndStopOthers(`Feedback del asistente. ${backendFeedback}`, () => { // <-- USAR speakAndStopOthers
-                 console.log("[LogicPage] Reading feedback finished. Offering post-feedback choices.");
+            speakAndStopOthers(`Feedback del asistente. ${backendFeedback}`, () => {
                  setInteractionState(INTERACTION_STATES.POST_FEEDBACK_CHOICES); // Transición después de leer
                  // Al pasar a POST_FEEDBACK_CHOICES, la función handleTextRecognized
                  // interpretará los comandos "otro", "cambiar", "salir", "progreso".
@@ -536,21 +505,18 @@ const loadNewProblem = useCallback(async (difficulty = null) => {
             });
        } else if (interactionState === INTERACTION_STATES.SHOWING_FEEDBACK && backendError) {
             // Si hay un error de backend que llegó a SHOWING_FEEDBACK
-            console.log("[LogicPage] Entering SHOWING_FEEDBACK state with backend error.", backendError);
              // No leer el error de "no voz detectada"
              if (backendError !== "No se detectó voz. Intenta hablar más claro.") {
-                  speakAndStopOthers(`Error del sistema. ${backendError}. Por favor, intenta de nuevo o sal con Escape.`, () => { // <-- USAR speakAndStopOthers
+                  speakAndStopOthers(`Error del sistema. ${backendError}. Por favor, intenta de nuevo o sal con Escape.`, () => {
                       // Después de leer el error, pasar a un estado donde se pueda salir o reintentar
-                      console.log("[LogicPage] Reading backend error finished. Transitioning to ERROR.");
                       setInteractionState(INTERACTION_STATES.ERROR); // Pasar a estado ERROR
                   });
              } else {
                  // Si el error fue solo "no detectó voz", volver al estado de presentar problema para reintentar
-                 console.log("[LogicPage] Reading 'no speech' error. Returning to PRESENTING_PROBLEM.");
                  // Limpiamos el error para que no se muestre visualmente persistentemente
                  setBackendError(''); // Limpiar el error
                  setInteractionState(INTERACTION_STATES.PRESENTING_PROBLEM); // Volver a esperar grabación
-                  speakAndStopOthers("No detecté tu respuesta. Intenta de nuevo. Presiona y mantén Enter para grabar."); // <-- USAR speakAndStopOthers
+                  speakAndStopOthers("No detecté tu respuesta. Intenta de nuevo. Presiona y mantén Enter para grabar.");
              }
        }
     }, [interactionState, backendFeedback, backendError, setInteractionState, setBackendError, speakAndStopOthers]); // Dependencias
@@ -563,7 +529,7 @@ const loadNewProblem = useCallback(async (difficulty = null) => {
        if (!isClearRequest) {
             setRecognizedText(text); // Actualizar el estado local del texto reconocido
              // Opcional: Leer el texto reconocido al usuario para confirmación si lo deseas en algún estado
-             // if (interactionState === INTERACTION_STATES.SOME_STATE_TO_CONFIRM_INPUT) { speakAndStopOthers(`Dijiste: ${text}`); } // <-- USAR speakAndStopOthers si se hace
+             // if (interactionState === INTERACTION_STATES.SOME_STATE_TO_CONFIRM_INPUT) { speakAndStopOthers(`Dijiste: ${text}`); }
        }
 
        // Limpiar el estado de backendError si fue por voz vacía de la vez anterior
@@ -575,14 +541,13 @@ const loadNewProblem = useCallback(async (difficulty = null) => {
 
        // Lógica para limpiar la UI (si VoiceRecognition tiene un botón de limpiar que llama a esto)
        if (isClearRequest) {
-           console.log("[LogicPage] Clear request received from VoiceRecognition.");
            setRecognizedText('');
            setBackendFeedback('');
            setBackendError('');
            setProblemError(null); // Limpiar errores de problema/flujo
            // Volver a un estado neutral o el de ofrecer opciones principal
            setInteractionState(INTERACTION_STATES.OFFERING_CHOICES); // Ejemplo: Volver a ofrecer opciones
-            speakAndStopOthers("Conversación limpiada. ¿Quieres practicar lógica, escuchar tu progreso, o salir?"); // <-- USAR speakAndStopOthers
+            speakAndStopOthers("Conversación limpiada. ¿Quieres practicar lógica, escuchar tu progreso, o salir?");
            return;
        }
 
@@ -598,7 +563,7 @@ const loadNewProblem = useCallback(async (difficulty = null) => {
                 interactionState === INTERACTION_STATES.ERROR) // También si esperábamos un comando de error/salida
              {
                  // Decir que no se entendió y repetir las opciones/pregunta
-                 speakAndStopOthers("No detecté voz. Por favor, repite tu elección."); // <-- USAR speakAndStopOthers
+                 speakAndStopOthers("No detecté voz. Por favor, repite tu elección.");
                  // Mantener el estado actual para esperar otra respuesta hablada
              } else if (interactionState === INTERACTION_STATES.PRESENTING_PROBLEM || interactionState === INTERACTION_STATES.RECORDING_ANSWER) { // Aceptar también si VR termina antes de que el estado cambie a RECORDING_ANSWER
                  // Si estábamos esperando la respuesta al problema pero no se detectó voz
@@ -606,29 +571,27 @@ const loadNewProblem = useCallback(async (difficulty = null) => {
                   // El useEffect de leer feedback/error lo leerá y nos devolverá a PRESENTING_PROBLEM
              } else {
                   // En otros estados (ej. LOADING, SHOWING_PROGRESS, PROCESSING_ANSWER, RECORDING_ANSWER), simplemente ignorar voz vacía.
-                  console.log("Voz vacía ignorada en estado:", interactionState);
              }
             return; // Salir de la función si no hay texto para procesar
        }
 
         // --- Interpretación de Comandos Basada en el Estado ---
-        console.log(`[LogicPage] Procesando texto "${lowerText}" en estado: ${interactionState}`);
 
 
        switch (interactionState) {
            case INTERACTION_STATES.OFFERING_CHOICES: // Esperando "practicar", "progreso", "salir"
                if (lowerText.includes('practicar') || lowerText.includes('ejercicio')) {
                    setInteractionState(INTERACTION_STATES.ASKING_DIFFICULTY);
-                   speakAndStopOthers("Okay. ¿Qué dificultad quieres practicar: básico, intermedio o avanzado?"); // <-- USAR speakAndStopOthers
+                   speakAndStopOthers("Okay. ¿Qué dificultad quieres practicar: básico, intermedio o avanzado?");
                } else if (lowerText.includes('progreso') || lowerText.includes('estadísticas')) {
                    // Volver a leer el progreso. Pasamos por SHOWING_PROGRESS.
                    setInteractionState(INTERACTION_STATES.LOADING_PROGRESS); // Transicionar a LOADING_PROGRESS para forzar recarga/relectura
                } else if (lowerText.includes('salir') || lowerText.includes('adiós')) {
                    setInteractionState(INTERACTION_STATES.EXITING);
-                   speakAndStopOthers("Adiós. Espero verte pronto.", () => { /* ... */ }); // <-- USAR speakAndStopOthers
+                   speakAndStopOthers("Adiós. Espero verte pronto.", () => { /* ... */ });
                } else {
                    // Comando no reconocido en este estado
-                   speakAndStopOthers("No entendí. ¿Quieres practicar lógica, escuchar tu progreso, o salir?"); // <-- USAR speakAndStopOthers
+                   speakAndStopOthers("No entendí. ¿Quieres practicar lógica, escuchar tu progreso, o salir?");
                    // Mantener el estado OFFERING_CHOICES
                }
                break;
@@ -642,7 +605,7 @@ const loadNewProblem = useCallback(async (difficulty = null) => {
                    loadNewProblem('avanzado'); // loadNewProblem cambiará el estado
                } else {
                    // Dificultad no reconocida
-                   speakAndStopOthers("Dificultad no válida. Por favor, di básico, intermedio o avanzado."); // <-- USAR speakAndStopOthers
+                   speakAndStopOthers("Dificultad no válida. Por favor, di básico, intermedio o avanzado.");
                    // Mantener el estado ASKING_DIFFICULTY
                }
                break;
@@ -657,7 +620,7 @@ const loadNewProblem = useCallback(async (difficulty = null) => {
                     } else {
                          console.warn("[LogicPage] Texto reconocido pero no hay currentProblem.id válido. Ignorando.");
                           // Podríamos informar al usuario por voz que no hay problema activo
-                          // speakAndStopOthers("No hay un problema activo para responder."); // <-- USAR speakAndStopOthers si se hace
+                          // speakAndStopOthers("No hay un problema activo para responder.");
                     }
                } else {
                    console.warn("[LogicPage] Texto de respuesta al problema vacío después de trim.");
@@ -670,26 +633,26 @@ const loadNewProblem = useCallback(async (difficulty = null) => {
                     // Cargar otro problema del MISMO NIVEL
                     const nextDifficulty = currentProblem?.difficulty; // Usar la dificultad del problema recién resuelto
                     if (nextDifficulty) {
-                         speakAndStopOthers("Okay, buscando otro problema...", () => { // <-- USAR speakAndStopOthers
+                         speakAndStopOthers("Okay, buscando otro problema...", () => {
                               loadNewProblem(nextDifficulty); // Cargar siguiente del mismo nivel
                          });
                     } else {
                          // Si no sabemos la dificultad del problema anterior, pedirla de nuevo (caso raro)
-                         speakAndStopOthers("Okay, otro problema...", () => { // <-- USAR speakAndStopOthers
+                         speakAndStopOthers("Okay, otro problema...", () => {
                               setInteractionState(INTERACTION_STATES.ASKING_DIFFICULTY);
-                              speakAndStopOthers("¿Qué dificultad quieres practicar?"); // <-- USAR speakAndStopOthers
+                              speakAndStopOthers("¿Qué dificultad quieres practicar?");
                          });
                     }
                 } else if (lowerText.includes('cambiar') || lowerText.includes('dificultad')) {
                     // Pedir cambiar dificultad
                     setInteractionState(INTERACTION_STATES.ASKING_DIFFICULTY);
-                    speakAndStopOthers("Okay. ¿Qué dificultad quieres practicar: básico, intermedio o avanzado?"); // <-- USAR speakAndStopOthers
+                    speakAndStopOthers("Okay. ¿Qué dificultad quieres practicar: básico, intermedio o avanzado?");
                 } else if (lowerText.includes('salir') || lowerText.includes('adiós')) {
                     setInteractionState(INTERACTION_STATES.EXITING);
-                   speakAndStopOthers("Adiós. Espero verte pronto.", () => { /* ... */ }); // <-- USAR speakAndStopOthers
+                   speakAndStopOthers("Adiós. Espero verte pronto.", () => { /* ... */ });
                 } else if (lowerText.includes('progreso') || lowerText.includes('estadísticas')) {
                      // Leer progreso y volver a ofrecer opciones post-feedback
-                    speakAndStopOthers("Okay, revisemos tu progreso.", () => { // <-- USAR speakAndStopOthers
+                    speakAndStopOthers("Okay, revisemos tu progreso.", () => {
                          // Mostrar progreso (ya debería estar cargado). El useEffect se encargará de leerlo y volver a OFFERING_CHOICES
                          // Si queremos que después de leer progreso vuelva a POST_FEEDBACK_CHOICES, necesitaríamos lógica adicional.
                          // Por simplicidad, lo mandamos a LOADING_PROGRESS para releerlo y luego a OFFERING_CHOICES.
@@ -698,7 +661,7 @@ const loadNewProblem = useCallback(async (difficulty = null) => {
                 }
                 else {
                     // Comando no reconocido en este estado
-                    speakAndStopOthers("No entendí. ¿Quieres otro problema, cambiar dificultad, escuchar tu progreso, o salir?"); // <-- USAR speakAndStopOthers
+                    speakAndStopOthers("No entendí. ¿Quieres otro problema, cambiar dificultad, escuchar tu progreso, o salir?");
                     // Mantener el estado POST_FEEDBACK_CHOICES
                 }
                break;
@@ -706,10 +669,10 @@ const loadNewProblem = useCallback(async (difficulty = null) => {
            case INTERACTION_STATES.ERROR: // En estado de error, esperando comando de recuperación/salida
                 if (lowerText.includes('salir') || lowerText.includes('adiós')) {
                      setInteractionState(INTERACTION_STATES.EXITING);
-                       speakAndStopOthers("Okay, saliendo.", () => { /* ... */ }); // <-- USAR speakAndStopOthers
+                       speakAndStopOthers("Okay, saliendo.", () => { /* ... */ });
                 } else if (lowerText.includes('intentar') || lowerText.includes('empezar') || lowerText.includes('inicio') || lowerText.includes('reiniciar')) {
                      // Intentar reiniciar el flujo
-                      speakAndStopOthers("Okay, intentemos desde el inicio.", () => { // <-- USAR speakAndStopOthers
+                      speakAndStopOthers("Okay, intentemos desde el inicio.", () => {
                            // Limpiar estados relevantes
                            setCurrentProblem(null);
                            setProblemError(null);
@@ -723,24 +686,21 @@ const loadNewProblem = useCallback(async (difficulty = null) => {
                 }
                 else {
                      // Comando no reconocido en estado de error
-                     speakAndStopOthers("No entendí. ¿Quieres salir, o intentar desde el inicio?"); // <-- USAR speakAndStopOthers
+                     speakAndStopOthers("No entendí. ¿Quieres salir, o intentar desde el inicio?");
                      // Mantener estado ERROR
                 }
                break;
 
            default: // Ignorar voz en otros estados (IDLE, LOADING, PROCESSING, RECORDING)
-               console.log(`[LogicPage] Texto "${lowerText}" ignorado en estado: ${interactionState}`);
                break;
        }
     }, [interactionState, currentProblem, backendError, loadNewProblem, handleAnswerSubmission, setInteractionState, setRecognizedText, setBackendFeedback, setBackendError, setProblemError, setCurrentProblem, setUserProgress, handleInteractionError, speakAndStopOthers]); // Dependencias
 
 
     const handleListeningStatusChange = useCallback((isListening) => {
-        console.log("[LogicPage] Micrófono callback:", isListening ? "EMPEZÓ A ESCUCHAR" : "TERMINÓ DE ESCUCHAR");
     
         if (isListening) {
             if (interactionState === INTERACTION_STATES.PRESENTING_PROBLEM) {
-                console.log("[LogicPage] Micrófono INICIADO. Esperando respuesta al problema...");
                 setBackendError('');
                 // Cambiar a RECORDING_ANSWER sin reproducir audio para evitar conflictos
                 setInteractionState(prevInteractionState =>
@@ -753,12 +713,10 @@ const loadNewProblem = useCallback(async (difficulty = null) => {
         } else {
             // El micrófono ha terminado de escuchar (onend o onerror en VoiceRecognition)
             if (interactionState === INTERACTION_STATES.RECORDING_ANSWER) {
-                console.log("[LogicPage] Micrófono DETENIDO. Procesando respuesta...");
                 // VoiceRecognition llamará a onTextRecognized que manejará el siguiente estado.
             } else {
                 // Si deja de escuchar y no estábamos grabando (ej. error al iniciar),
                 // resetear el mensaje si se quedó en "Grabando..."
-                console.log("[LogicPage] Micrófono DETENIDO pero no estábamos grabando. Limpiando mensaje.");
             }
         }
     }, [interactionState, setInteractionState, setBackendError]);
@@ -778,14 +736,12 @@ const loadNewProblem = useCallback(async (difficulty = null) => {
                 interactionState === INTERACTION_STATES.PROCESSING_ANSWER ||
                 interactionState === INTERACTION_STATES.EXITING
                ) {
-                 // console.log(`[LogicPage] Keyboard event (${event.key}) ignored during critical state: ${interactionState}`);
                 return;
                }
 
             // --- Manejar tecla Escape ---
              if (event.key === 'Escape') {
                 // Permitir salir desde cualquier estado excepto los críticos ya filtrados
-                 console.log("[LogicPage] Escape pressed. Initiating exit.");
                  SpeechSynthesis.cancel(); // Limpiar cualquier TTS que esté hablando (menos crítico ahora con speakAndStopOthers, pero buena práctica)
                  // Asegurar que cualquier audio de backend también se detenga
                  if (audioRef.current) {
@@ -794,14 +750,11 @@ const loadNewProblem = useCallback(async (difficulty = null) => {
                        if (audioRef.current.url) URL.revokeObjectURL(audioRef.current.url);
                       audioRef.current = null;
                  }
-                 // Asegurar que el micrófono se detenga si estaba activo
-                  setInterruptTrigger(prev => prev + 1);
 
 
                  setInteractionState(INTERACTION_STATES.EXITING);
-                  speakAndStopOthers("Saliendo de la sección de lógica. Adiós.", () => { // <-- USAR speakAndStopOthers
+                  speakAndStopOthers("Saliendo de la sección de lógica. Adiós.", () => {
                       // TODO: Implementar navegación para salir de la sección
-                      console.log("[LogicPage] Implementación de navegación de salida.");
                        // const navigate = useNavigate(); navigate('/'); // Ejemplo con react-router-dom, requiere el hook useNavigate
                        // logout(); // Si salir también implica hacer logout también
                   });
@@ -813,7 +766,6 @@ const loadNewProblem = useCallback(async (difficulty = null) => {
                 // 1. Si ya se está grabando, VoiceRecognition lo maneja (para detener).
                 //    Logica.jsx no hace nada.
                 if (interactionState === INTERACTION_STATES.RECORDING_ANSWER) {
-                    console.log("[LogicPage] Enter pressed during RECORDING_ANSWER. Handled by VoiceRecognition.");
                     // VoiceRecognition.jsx debe llamar a event.preventDefault() si lo necesita.
                     return;
                 }
@@ -831,7 +783,6 @@ const loadNewProblem = useCallback(async (difficulty = null) => {
                 ].includes(interactionState);
 
                 if (isVoiceRecognitionActiveAndWaitingToStart) {
-                    console.log(`[LogicPage] Enter pressed in state ${interactionState}. VoiceRecognition should handle this to START recording. Logica.jsx takes no action.`);
                     // VoiceRecognition.jsx debe llamar a event.preventDefault() si lo necesita.
                     return;
                 }
@@ -841,8 +792,8 @@ const loadNewProblem = useCallback(async (difficulty = null) => {
                 //    eliminamos toda la lógica que hacía eso.
                 //    Lo que sigue es lo que puedes borrar de tu bloque original:
                 //
-                //    console.log("[LogicPage] Enter pressed outside recording. Repeating prompt or triggering action."); // <-- BORRAR o cambiar mensaje
-                //    event.preventDefault(); // <-- BORRAR si Enter no debe hacer nada globalmente, o mantener si quieres prevenir default action siempre.
+                //    console.log("[LogicPage] Enter pressed outside recording. Repeating prompt or triggering action.");
+                //    event.preventDefault();
                 //
                 //    // TODAS LAS SIGUIENTES CONDICIONES if/else if QUE LLAMAN A speakAndStopOthers DEBEN SER BORRADAS:
                 //    // if (interactionState === INTERACTION_STATES.ASKING_DIFFICULTY) { ... } <--- BORRAR
@@ -854,7 +805,6 @@ const loadNewProblem = useCallback(async (difficulty = null) => {
 
                 // En su lugar, puedes dejar un log para saber que se presionó Enter
                 // y no se tomó acción deliberadamente, o incluso no hacer nada.
-                console.log(`[LogicPage] Enter pressed in state ${interactionState}. No TTS repeat action defined in Logica.jsx for Enter.`);
                 // Opcional: Si quieres que Enter no haga absolutamente nada (como scroll, submit de form si existiera)
                 // en estos otros casos, puedes dejar un event.preventDefault();
                 // event.preventDefault();

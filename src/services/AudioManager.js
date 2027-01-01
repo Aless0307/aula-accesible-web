@@ -87,7 +87,6 @@ class AudioManager {
 
             // En una implementación real, aquí cargaríamos y reproduciríamos el audio
             // Sin embargo, para fines de demostración, simplemente simularemos la reproducción
-            console.log(`Reproduciendo audio: ${key} (${url})`);
             
             // Simulamos la duración del audio
             const durations = {

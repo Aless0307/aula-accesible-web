@@ -2,16 +2,6 @@ import axios from './axios';
 
 const AUTH_KEY = 'auth_data';
 
-// Función para logging
-const logAuth = (message, data = null) => {
-    const timestamp = new Date().toISOString();
-    if (data) {
-        console.log(`[${timestamp}] AUTH_UTILS: ${message}`, data);
-    } else {
-        console.log(`[${timestamp}] AUTH_UTILS: ${message}`);
-    }
-};
-
 export const setAuthData = (data) => {
     try {
         localStorage.setItem(AUTH_KEY, JSON.stringify(data));
@@ -58,17 +48,12 @@ export const isAuthenticated = () => {
 export const isTokenExpired = () => {
     const token = localStorage.getItem('token');
     if (!token) {
-        logAuth('Token no encontrado');
         return true;
     }
     
     try {
         const payload = JSON.parse(atob(token.split('.')[1]));
         const isExpired = payload.exp * 1000 < Date.now();
-        logAuth('Verificación de expiración de token', { 
-            expiraEn: new Date(payload.exp * 1000).toISOString(),
-            estaExpirado: isExpired
-        });
         return isExpired;
     } catch (error) {
         console.error('[AUTH_UTILS] Error al verificar expiración del token:', error);
@@ -80,17 +65,12 @@ export const isTokenExpired = () => {
 const getTokenExpirationTime = () => {
     const token = localStorage.getItem('token');
     if (!token) {
-        logAuth('Token no encontrado para calcular tiempo de expiración');
         return 0;
     }
     
     try {
         const payload = JSON.parse(atob(token.split('.')[1]));
         const remainingTime = payload.exp * 1000 - Date.now();
-        logAuth('Tiempo restante hasta expiración del token', { 
-            tiempoRestanteMs: remainingTime,
-            expiraEn: new Date(payload.exp * 1000).toISOString()
-        });
         return remainingTime;
     } catch (error) {
         console.error('[AUTH_UTILS] Error al calcular tiempo de expiración del token:', error);
@@ -102,7 +82,6 @@ const getTokenExpirationTime = () => {
 export const checkAuth = () => {
     const token = localStorage.getItem('token');
     if (!token) {
-        logAuth('Token no encontrado para verificación de autenticación');
         return false;
     }
 
@@ -111,10 +90,6 @@ export const checkAuth = () => {
         const expiration = payload.exp * 1000; // Convertir a milisegundos
         const isValid = Date.now() < expiration;
         
-        logAuth('Verificación de autenticación', { 
-            expiraEn: new Date(expiration).toISOString(),
-            esValido: isValid
-        });
         
         return isValid;
     } catch (error) {
@@ -137,12 +112,10 @@ export const logout = async () => {
 
 // Función para hacer peticiones autenticadas
 export const makeAuthenticatedRequest = async (method, url, data = null) => {
-    logAuth('Iniciando petición autenticada', { method, url });
     
     try {
         // Verificar si el token está expirado
         if (isTokenExpired()) {
-            logAuth('Token expirado, redirigiendo a login');
             logout();
             window.location.href = '/#/login';
             return null;
@@ -165,23 +138,12 @@ export const makeAuthenticatedRequest = async (method, url, data = null) => {
             headers
         });
         
-        logAuth('Petición autenticada exitosa', { 
-            method, 
-            url, 
-            status: response.status 
-        });
         
         return response.data;
     } catch (error) {
         console.error('[AUTH_UTILS] Error en petición autenticada:', error);
-        logAuth('Error en petición autenticada', { 
-            method, 
-            url, 
-            error: error.message 
-        });
         
         if (error.response?.status === 401) {
-            logAuth('Error de autenticación (401), redirigiendo a login');
             logout();
             window.location.href = '/#/login';
         }

@@ -55,7 +55,6 @@ const VoiceLoginRecorder = ({ onRecordingComplete, onStartRecording, onStopRecor
         if (DEBUG_LEVEL >= level) {
             const timestamp = new Date().toLocaleTimeString('es-ES', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit', fractionalSecondDigits: 3 });
             const formattedMessage = `[${timestamp}] ${message}`;
-            console.log(formattedMessage);
             if (level <= 3) setDebugInfo(prev => `${formattedMessage}\n${prev}`.substring(0, 2000));
         }
     };

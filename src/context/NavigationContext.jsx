@@ -22,12 +22,10 @@ export const NavigationProvider = ({ children }) => {
   const { logout } = useAuth();
 
   const startNavListening = useCallback(() => {
-    console.log("NavigationContext: startNavListening");
     setIsNavMicListening(true);
   }, []);
 
   const stopNavListening = useCallback(() => {
-    console.log("NavigationContext: stopNavListening");
     setIsNavMicListening(false);
   }, []);
 
@@ -36,7 +34,6 @@ export const NavigationProvider = ({ children }) => {
     setLastNavCommand(lowerCommand);
     setIsNavMicListening(false); // Asumir que para de escuchar al procesar
 
-    console.log("[NavigationContext] Procesando Comando de Navegación:", lowerCommand);
 
     if (!lowerCommand) {
         setNavStatusMessage("No se recibió comando para navegar.");
@@ -64,7 +61,6 @@ export const NavigationProvider = ({ children }) => {
       if (typeof logout === 'function') { logout(); }
       else { console.error("NavigationContext: logout no disponible."); setNavStatusMessage("Error al cerrar sesión."); }
     } else {
-      console.log("Comando de navegación no reconocido:", lowerCommand);
       setNavStatusMessage(`Comando "${lowerCommand}" no reconocido.`);
       const timer = setTimeout(() => setNavStatusMessage('Navegación por voz lista (Espacio).'), 3000);
       // Considerar limpiar timer si otro comando llega antes

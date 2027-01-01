@@ -87,7 +87,6 @@ const Login = () => {
     // Manejar el cambio de isRegistering
     useEffect(() => {
         if (isRegistering) {
-            console.log("Iniciando proceso de registro por voz");
             
             // Restablecer estados
             setVoiceUserName('');
@@ -106,15 +105,12 @@ const Login = () => {
                     await new Promise(resolve => setTimeout(resolve, 500));
                     
                     // Reproducir audio de bienvenida al registro
-                    console.log("Reproduciendo audio de registro");
                     await playAudioAndWait('register');
                     
                     // Luego reproducir la guía de voz
-                    console.log("Reproduciendo guía de voz");
                     await playAudioAndWait('registerVoiceGuide');
                     
                     // Después iniciar el primer paso
-                    console.log("Iniciando paso 1: nombre de usuario");
                     await playAudioAndWait('askUserName');
                     
                     // Iniciar reconocimiento de voz
@@ -145,7 +141,6 @@ const Login = () => {
         const last = event.results.length - 1;
         const transcript = event.results[last][0].transcript.trim().toLowerCase();
         
-        console.log('Comando reconocido:', transcript);
         
         try {
             if (registrationStep === 1) {
@@ -187,9 +182,7 @@ const Login = () => {
         }
         
         try {
-            console.log(`Intentando reproducir audio: ${audioName}`);
             const audioPath = `${window.location.origin}/audio/${audioName}.mp3`;
-            console.log(`Ruta completa del audio: ${audioPath}`);
             
             const audio = new Audio(audioPath);
             
@@ -203,7 +196,6 @@ const Login = () => {
             });
             
             audio.addEventListener('canplaythrough', () => {
-                console.log(`Audio ${audioName} listo para reproducir`);
             });
             
             audioRef.current = audio;
@@ -227,7 +219,6 @@ const Login = () => {
             }
             
             try {
-                console.log(`Reproduciendo audio (con espera): ${audioName}`);
                 const audioPath = `${window.location.origin}/audio/${audioName}.mp3`;
                 
                 const audio = new Audio(audioPath);
@@ -242,7 +233,6 @@ const Login = () => {
                 });
                 
                 audio.addEventListener('ended', () => {
-                    console.log(`Audio ${audioName} terminado`);
                     resolve();
                 });
                 
@@ -304,13 +294,6 @@ const Login = () => {
                 formData.append('face_photo', photoBlob, 'face.jpg');
             }
 
-            console.log('Datos enviados al backend:', {
-                username,
-                email,
-                password,
-                hasVoice: !!audioBlob,
-                hasPhoto: !!photoBlob
-            });
 
             try {
                 const response = await fetch(`${config.API_URL}/auth/register`, {
@@ -324,7 +307,6 @@ const Login = () => {
                 }
 
                 const data = await response.json();
-                console.log('Registro exitoso:', data);
                 setSuccess('Registro exitoso. Por favor, inicia sesión.');
                 setIsRegistering(false);
                 setEmail('');
@@ -345,14 +327,6 @@ const Login = () => {
             try {
                 const username = email;
                 const loginData = new URLSearchParams({username, password });
-                console.log('Datos enviados al backend:', {
-                    username,
-                    password,
-                    url: `${config.API_URL}/auth/login`,
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded',
-                    }
-                });
 
                 const response = await fetch(`${config.API_URL}/auth/login`, {
                     method: 'POST',
@@ -362,7 +336,6 @@ const Login = () => {
                     body: loginData
                 });
 
-                console.log('Respuesta del servidor:', response);
 
                 if (!response.ok) {
                     const errorData = await response.json();
@@ -370,7 +343,6 @@ const Login = () => {
                 }
 
                 const data = await response.json();
-                console.log('Respuesta del login:', data);
                 
                 if (!data.access_token) {
                     throw new Error('No se recibió token en la respuesta');
@@ -382,7 +354,6 @@ const Login = () => {
                     email: data.email || email
                 };
 
-                console.log('Datos de login a enviar:', loginDataToSend);
                 login(loginDataToSend);
                 navigate('/home');
             } catch (err) {
@@ -413,7 +384,6 @@ const Login = () => {
     };
 
     const handleVoiceLoginSuccess = (token, user) => {
-        console.log('Login con voz exitoso:', token, user);
         
         if (!token || !user) {
             setError('Datos de autenticación incompletos');
@@ -448,7 +418,6 @@ const Login = () => {
     };
 
     const handleBraillePasswordComplete = (braillePassword) => {
-        console.log('Contraseña braille completada');
         setPassword(braillePassword);
         setShowBrailleInput(false);
         // Pasar al siguiente paso después de la contraseña
@@ -741,7 +710,6 @@ const Login = () => {
                             onClick={() => {
                                 // Si estamos cambiando a modo registro
                                 if (!isRegistering) {
-                                    console.log("Usuario ha hecho clic en Registrarse");
                                     // Limpiar estados previos
                                     setShowVoiceLogin(false);
                                     setShowFaceLogin(false);

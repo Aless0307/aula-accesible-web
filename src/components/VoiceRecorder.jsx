@@ -74,7 +74,6 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
             });
             
             const formattedMessage = `[${timestamp}] ${message}`;
-            console.log(formattedMessage);
             
             // Para depuración en UI, solo mensajes importantes (nivel 1, 2 y 3)
             if (level <= 3) {
@@ -528,13 +527,6 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
                 if (raw) {
                     const data = JSON.parse(raw);
 
-                    console.log('\n%c========== DATOS DE AUDIO GRABADO ==========', 'color: #9C27B0; font-weight: bold; font-size: 14px;');
-                    console.log('%cURL temporal: %c' + data.url, 'color: #3F51B5; font-weight: bold;', 'color: black;');
-                    console.log('%cTamaño: %c' + data.sizeKB + ' KB', 'color: #3F51B5; font-weight: bold;', 'color: black;');
-                    console.log('%cDuración: %c' + data.duration + ' segundos', 'color: #3F51B5; font-weight: bold;', 'color: black;');
-                    console.log('%cFormato: %c' + data.format, 'color: #3F51B5; font-weight: bold;', 'color: black;');
-                    console.log('%cNombre temporal: %c' + data.filename, 'color: #3F51B5; font-weight: bold;', 'color: black;');
-                    console.log('%c=============================================', 'color: #9C27B0; font-weight: bold; font-size: 14px;');
                 }
 
                 // Pasar el blob al callback y marcar como exitoso
@@ -559,18 +551,7 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
                     const email = sessionStorage.getItem('email');
                     const password = sessionStorage.getItem('password');
 
-                    console.log(username, email, password);
 
-                    console.log('===== DATOS DE USUARIO Y GRABACIÓN =====');
-                    console.log('Nombre de usuario:', username);
-                    console.log('Email:', email);
-                    console.log('Contraseña:', password);
-                    console.log('Datos de audio:');
-                    console.log('- Tamaño:', blobSizeKB, 'KB');
-                    console.log('- Duración:', durationSecs, 'segundos');
-                    console.log('- Formato:', recorder.mimeType);
-                    console.log('- Archivo temporal:', tempFilename);
-                    console.log('==========================================');
                     
                     // En lugar de guardar en el estado para la interfaz, imprimir en consola
                     const recordingData = {
@@ -581,13 +562,6 @@ const VoiceRecorder = ({ onRecordingComplete, onStartRecording, onStopRecording,
                     };
                     
                     // Imprimir en la consola los datos de localStorage (solo los relacionados con la grabación)
-                    console.log('===== DATOS DE GRABACIÓN EN LOCALSTORAGE =====');
-                    console.log('Datos de audio:');
-                    console.log('- Tamaño:', blobSizeKB, 'KB');
-                    console.log('- Duración:', durationSecs, 'segundos');
-                    console.log('- Formato:', recorder.mimeType);
-                    console.log('- Archivo temporal:', tempFilename);
-                    console.log('==========================================');
                     
                     // No mostramos la interfaz bonita, solo actualizamos el estado para que la app siga funcionando
                     setAudioSummary(null);

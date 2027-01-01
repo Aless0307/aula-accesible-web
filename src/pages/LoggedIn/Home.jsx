@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react'; // Importa useEffect y useSt
 import { useAuth } from '../../context/AuthContext';
 import { config } from "../../config"; // Asegúrate de que la ruta sea correcta: '../../config' si está en src/config.js
 // Importa el componente Sidebar. Ajusta la ruta según la ubicación real de tu archivo Sidebar.jsx
-import Sidebar from './Componentes-Iniciado/SideBar'; // <-- Ajusta esta ruta si es necesario
+import Sidebar from './Componentes-Iniciado/SideBar';
 // Importa el componente Navbar. Ajusta la ruta según la ubicación real de tu archivo Navbar.jsx
-import Navbar from '../../components/Navbar'; // <-- Ajusta esta ruta si es necesario
+import Navbar from '../../components/Navbar';
 
 
 const Home = () => {
@@ -36,7 +36,7 @@ const Home = () => {
 
     // CORRECCIÓN DE URL: Añadimos el prefijo '/auth' y usamos backticks para template literal
     // Asumiendo que config.API_URL es como 'http://localhost:8003' o 'https://dawbackend-production.up.railway.app'
-    const url = `${config.API_URL}/auth/user_by_email?email=${encodeURIComponent(emtemp)}`; // <-- AÑADIR /auth aquí y usar backticks
+    const url = `${config.API_URL}/auth/user_by_email?email=${encodeURIComponent(emtemp)}`;
 
     const headers = {
       // 'Content-Type': 'application/json' no es necesario para GET sin body
@@ -86,9 +86,8 @@ const Home = () => {
 
         // Acceder a data._id (campo devuelto por MongoDB)
         if (data && data._id) {
-            console.log('ID del usuario obtenido:', data._id); // Log más específico
+             // Log más específico
             sessionStorage.setItem('user_id', data._id);
-            console.log('ID del usuario guardado en sessionStorage.');
         } else {
              console.error('Error: La respuesta de la API no contiene el campo "_id" o es inválida.', data);
         }
@@ -102,7 +101,6 @@ const Home = () => {
   // Usa useEffect para llamar a fetchUserId cuando el componente se monta
   // El array vacío [] asegura que esto solo se ejecute una vez al montar
   useEffect(() => {
-    console.log('Componente Home montado. Intentando obtener ID del usuario...');
     fetchUserId(); // Llama a la función aquí
   }, []); // Dependencia vacía: solo se ejecuta al montar
 

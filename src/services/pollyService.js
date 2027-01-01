@@ -50,7 +50,6 @@ export const synthesizeSpeech = async (text, voiceId = 'Conchita') => {
  */
 export const speakWithPolly = async (text) => {
   try {
-    console.log('Solicitando síntesis a Amazon Polly:', text);
     
     // Intentar usar el servicio de Amazon Polly
     const audioData = await synthesizeSpeech(text);

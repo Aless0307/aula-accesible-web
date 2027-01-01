@@ -12,14 +12,8 @@ export class SpeechProcessor {
 
     // Función para procesar el texto reconocido
     processUserSpeech = (text, isRegistering, showVoiceLogin, showFaceLogin) => {
-        console.log('===================== PROCESANDO TEXTO =====================');
-        console.log('Texto recibido:', text);
-        console.log('Estado actual - isRegistering:', isRegistering);
-        console.log('Estado actual - showVoiceLogin:', showVoiceLogin);
-        console.log('Estado actual - showFaceLogin:', showFaceLogin);
         
         if (!text) {
-            console.log('No hay texto para procesar');
             return;
         }
         
@@ -33,7 +27,6 @@ export class SpeechProcessor {
         
         // Si estamos en modo registro, verificar si el usuario está proporcionando datos
         if (isRegistering) {
-            console.log('Procesando input durante registro');
             
             // Patrones para reconocer datos de registro
             const usernamePattern1 = /mi nombre (de usuario )?es\s+([a-zA-Z0-9áéíóúÁÉÍÓÚüÜñÑ]+)/i;
@@ -45,7 +38,6 @@ export class SpeechProcessor {
             let match;
             if ((match = normalizedText.match(usernamePattern1))) {
                 const extractedUsername = match[2];
-                console.log('Nombre de usuario reconocido (patrón 1):', extractedUsername);
                 this.setUsername(extractedUsername);
                 queueAudioMessage(AUDIO_MESSAGES.userNameConfirmed);
                 setTimeout(() => {
@@ -54,7 +46,6 @@ export class SpeechProcessor {
                 return;
             } else if ((match = normalizedText.match(usernamePattern2))) {
                 const extractedUsername = match[1];
-                console.log('Nombre de usuario reconocido (patrón 2):', extractedUsername);
                 this.setUsername(extractedUsername);
                 queueAudioMessage(AUDIO_MESSAGES.userNameConfirmed);
                 setTimeout(() => {
@@ -63,7 +54,6 @@ export class SpeechProcessor {
                 return;
             } else if ((match = normalizedText.match(usernamePattern3))) {
                 const extractedUsername = match[1];
-                console.log('Nombre de usuario reconocido (patrón 3):', extractedUsername);
                 this.setUsername(extractedUsername);
                 queueAudioMessage(AUDIO_MESSAGES.userNameConfirmed);
                 setTimeout(() => {
@@ -74,7 +64,6 @@ export class SpeechProcessor {
             
             // Si el texto es muy corto y está en modo de registro, probablemente sea solo el nombre
             if (normalizedText.length > 2 && normalizedText.length < 20 && !normalizedText.includes(' ')) {
-                console.log('Posible nombre de usuario directo:', normalizedText);
                 this.setUsername(normalizedText);
                 queueAudioMessage(AUDIO_MESSAGES.userNameConfirmed);
                 setTimeout(() => {
@@ -96,31 +85,25 @@ export class SpeechProcessor {
         const faceKeywords = ['cara', 'facial', 'reconocimiento facial', 'rostro', 'mi cara', 'fotografía'];
         const cancelKeywords = ['cancelar', 'volver', 'regresar', 'atrás', 'salir', 'cancela'];
         
-        console.log('Analizando comando en texto normalizado:', normalizedText);
         
         // Procesar comandos de navegación general primero, independientemente del estado actual
         if (containsAny(loginKeywords)) {
-            console.log('Comando reconocido: iniciar sesión');
             this.updateAppState('login');
             return;
             
         } 
         
         if (containsAny(registerKeywords)) {
-            console.log('Comando reconocido: registrarse');
-            console.log('Palabras clave detectadas: registrar, registro, crear cuenta, etc.');
             this.updateAppState('register');
             return;
         } 
         
         if (containsAny(voiceKeywords)) {
-            console.log('Comando reconocido: login por voz');
             this.updateAppState('voiceLogin');
             return;
         } 
         
         if (containsAny(faceKeywords)) {
-            console.log('Comando reconocido: login facial');
             this.updateAppState('faceLogin');
             return;
         }
@@ -129,15 +112,12 @@ export class SpeechProcessor {
         // Ahora procesamos comandos específicos del estado actual
         if (isRegistering || showVoiceLogin || showFaceLogin) {
             if (containsAny(cancelKeywords)) {
-                console.log('Comando reconocido: cancelar/volver');
                 this.updateAppState('backToMain');
                 return;
             }
         }
         
         // Si llegamos aquí, no se reconoció ningún comando
-        console.log('Comando no reconocido');
-        console.log('Comandos disponibles: "iniciar sesión", "registrarse", "vocal", "voz", "facial", "cancelar"');
     };
 
     // Funciones auxiliares para el procesamiento de email
@@ -185,7 +165,6 @@ export class SpeechProcessor {
     
         if (this.isListening) this.handleStopListening();
         this.setShowBrailleInput(true);
-        console.log('Correo confirmado y se activa interfaz de braille:', email);
     }
     
     handleEmailRecognition = (normalizedText) => {
@@ -200,8 +179,6 @@ export class SpeechProcessor {
             } else {
                 console.warn('Email inválido después de procesar:', email);
             }
-        } else {
-            console.log('Texto no contiene email reconocido:', spokenText);
         }
     }
 }

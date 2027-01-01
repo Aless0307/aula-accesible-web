@@ -35,7 +35,6 @@ const VoiceRecognition = ({
       return;
     }
 
-    console.log(">>> VR [Continuous]: INICIALIZANDO instancia de SpeechRecognition (solo una vez por montaje)");
     const recognition = new SpeechRecognition();
     recognition.continuous = true;
     recognition.interimResults = true;
@@ -43,7 +42,6 @@ const VoiceRecognition = ({
     recognitionRef.current = recognition;
 
     recognition.onstart = () => {
-      console.log(">>> VR [Continuous]: onstart - Micrófono activado.");
       setIsListening(true);
       if (onListeningChangeRef.current) onListeningChangeRef.current(true);
       setVoiceError('');
@@ -54,7 +52,6 @@ const VoiceRecognition = ({
     };
 
     recognition.onresult = (event) => {
-      // console.log(">>> VR [Continuous]: onresult - Recibiendo datos..."); // Puede ser muy verboso
       let interim_transcript_for_event = ''; // Lo que es intermedio en ESTE evento
       let final_transcript_for_event = '';   // Lo que es final en ESTE evento
 
@@ -70,7 +67,6 @@ const VoiceRecognition = ({
       // --- CORRECCIÓN: Acumular solo partes finales y construir display ---
       if (final_transcript_for_event) {
         finalAccumulatedTranscriptRef.current += final_transcript_for_event;
-        console.log(">>> VR [Continuous]: Nuevo chunk final añadido. Acumulado final:", finalAccumulatedTranscriptRef.current);
       }
       // La vista siempre muestra todo lo final acumulado + lo intermedio actual de este evento
       setDisplayTranscript(finalAccumulatedTranscriptRef.current + interim_transcript_for_event);
@@ -92,21 +88,18 @@ const VoiceRecognition = ({
     };
 
     recognition.onend = () => {
-      console.log(">>> VR [Continuous]: onend - Reconocimiento finalizado.");
       setIsListening(false);
       if (onListeningChangeRef.current) onListeningChangeRef.current(false);
       setDisplayTranscript(finalAccumulatedTranscriptRef.current.trim()); // Mostrar solo el final acumulado
 
       const finalText = finalAccumulatedTranscriptRef.current.trim();
       if (onTextRecognizedRef.current) {
-           console.log(">>> VR [Continuous]: Enviando texto final acumulado desde onend:", finalText);
            onTextRecognizedRef.current(finalText);
       }
       // Considerar si limpiar finalAccumulatedTranscriptRef aquí o en onstart. Onstart es mejor.
     };
 
     return () => {
-      console.log('>>> VR [Continuous]: Limpiando instancia SpeechRecognition (al desmontar).');
       if (recognitionRef.current) {
         recognitionRef.current.onstart = null; recognitionRef.current.onresult = null;
         recognitionRef.current.onerror = null; recognitionRef.current.onend = null;
@@ -126,7 +119,6 @@ const VoiceRecognition = ({
         if (!isListening) {
           try {
             setVoiceError(''); setDisplayTranscript(''); finalAccumulatedTranscriptRef.current = '';
-            console.log(">>> VR [Continuous]: KeyUp Enter - Llamando recognition.start()");
             recognitionRef.current.start();
           } catch (e) {
             console.error(">>> VR [Continuous]: Error al iniciar por Enter:", e);
@@ -135,7 +127,6 @@ const VoiceRecognition = ({
           }
         } else {
           try {
-            console.log(">>> VR [Continuous]: KeyUp Enter - Llamando recognition.stop()");
             recognitionRef.current.stop();
           } catch (e) {
             console.error(">>> VR [Continuous]: Error al detener por Enter:", e);

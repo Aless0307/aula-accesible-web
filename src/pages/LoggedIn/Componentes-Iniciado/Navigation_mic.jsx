@@ -30,12 +30,12 @@ const NavigationMic = () => {
     recognitionRef.current = recognition;
 
     recognition.onstart = () => {
-      console.log("NavMic: onstart"); setIsListeningLocal(true); startNavListening();
+       setIsListeningLocal(true); startNavListening();
       setStatusMessageLocal("Escuchando navegación..."); setError(null); commandToSendRef.current = '';
     };
     recognition.onresult = (event) => {
       const command = event.results[event.results.length - 1][0].transcript.trim();
-      console.log("NavMic: onresult:", command); setStatusMessageLocal(`Detectado: "${command}"`);
+       setStatusMessageLocal(`Detectado: "${command}"`);
       commandToSendRef.current = command;
     };
     recognition.onerror = (event) => {
@@ -45,7 +45,7 @@ const NavigationMic = () => {
       setError(errorMsg); setStatusMessageLocal('Error Mic.'); setIsListeningLocal(false); stopNavListening(); commandToSendRef.current = '';
     };
     recognition.onend = () => {
-      console.log("NavMic: onend"); setIsListeningLocal(false); stopNavListening();
+       setIsListeningLocal(false); stopNavListening();
       const finalCommand = commandToSendRef.current;
       if (processNavCommand && finalCommand) { processNavCommand(finalCommand); }
       else if (processNavCommand && !error) { processNavCommand(''); }
@@ -62,7 +62,7 @@ const NavigationMic = () => {
     if (event.code === 'Space' && !isListeningLocal && !spacebarHeldRef.current) {
       event.preventDefault(); spacebarHeldRef.current = true;
       if (recognitionRef.current) {
-        try { console.log("NavMic: Iniciando por Espacio..."); recognitionRef.current.start(); }
+        try {  recognitionRef.current.start(); }
         catch (err) { console.error("NavMic: Error al iniciar:", err); setError("No se pudo iniciar Mic."); spacebarHeldRef.current = false;}
       }
     }

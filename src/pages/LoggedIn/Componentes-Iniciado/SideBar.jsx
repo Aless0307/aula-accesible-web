@@ -2,7 +2,7 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import './SideBar.css';
-import NavigationMic from './Navigation_mic'; // <-- CORRECCIÓN: Ruta relativa al mismo directorio
+import NavigationMic from './Navigation_mic';
 
 // Recibe props del padre (AppLayout)
 // Ya no necesita 'logout'
@@ -64,7 +64,6 @@ const SideBar = ({ isExpanded, onToggleExpansion, user }) => {
                 // Opcional: Prevenir navegación y llamar a logout del contexto aquí si quieres doble funcionalidad
                 // e.preventDefault();
                 // Aquí necesitarías acceso a logout, sería mejor manejarlo solo por voz via context
-                console.log("Botón visual de logout presionado (acción principal por voz).");
              }} className="logout-btn" title="Logout (Usar Voz)">
              <span className="icon">🚪</span>
              {isExpanded && <span className="text">Logout</span>}

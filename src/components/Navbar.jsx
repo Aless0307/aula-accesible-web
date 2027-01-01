@@ -20,7 +20,6 @@ export default function Navbar() {
 
   const handleLogout = () => {
     logout();                      // cerrar sesión
-    console.log('Sesión cerrada, redirigiendo a /');
     navigate('/');                 // redirigir al home
   };
   

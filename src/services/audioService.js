@@ -16,27 +16,23 @@ export const playAudioFile = async (audioFileName) => {
     try {
         // Si este audio ya está en proceso de ser reproducido, no duplicar la solicitud
         if (pendingAudioRequests.has(audioFileName)) {
-            console.log(`[AudioService] Ya hay una solicitud pendiente para: ${audioFileName}, ignorando duplicado`);
             return Promise.resolve();
         }
         
         // Si este audio se reprodujo recientemente, ignorarlo para evitar duplicados
         if (recentlyPlayedAudios.has(audioFileName)) {
-            console.log(`[AudioService] Audio '${audioFileName}' reproducido recientemente, ignorando`);
             return Promise.resolve();
         }
 
         // Marcar esta solicitud como pendiente
         pendingAudioRequests.add(audioFileName);
         
-        console.log(`[AudioService] Intentando reproducir: ${audioFileName}`);
         
         // Esperar a que termine cualquier reproducción en curso
         await currentPlayPromise;
         
         // Si después de esperar, el audio ya se está reproduciendo o ya se reprodujo recientemente, salir
         if (isAudioPlaying || recentlyPlayedAudios.has(audioFileName)) {
-            console.log(`[AudioService] Condiciones cambiaron mientras esperaba, cancelando reproducción: ${audioFileName}`);
             pendingAudioRequests.delete(audioFileName);
             return Promise.resolve();
         }
@@ -53,7 +49,6 @@ export const playAudioFile = async (audioFileName) => {
         
         // Crear la URL completa del archivo de audio
         const audioUrl = `${window.location.origin}/audio/${audioFileName}.mp3`;
-        console.log(`[AudioService] URL completa: ${audioUrl}`);
         
         // Verificar si el archivo existe haciendo una petición HEAD
         try {
@@ -64,7 +59,6 @@ export const playAudioFile = async (audioFileName) => {
                 pendingAudioRequests.delete(audioFileName);
                 throw new Error(`El archivo de audio ${audioFileName} no existe o no es accesible`);
             }
-            console.log(`[AudioService] Archivo encontrado: ${audioUrl}`);
         } catch (fetchError) {
             console.error(`[AudioService] Error al verificar el archivo: ${fetchError}`);
             // Continúa intentando reproducir incluso si la verificación falla
@@ -75,17 +69,14 @@ export const playAudioFile = async (audioFileName) => {
         
         // Añadir más eventos para depuración
         audio.addEventListener('canplaythrough', () => {
-            console.log(`[AudioService] Audio listo para reproducir: ${audioFileName}`);
         });
         
         audio.addEventListener('playing', () => {
-            console.log(`[AudioService] Reproduciendo audio: ${audioFileName}`);
         });
         
         // Crear una nueva promesa para esta reproducción
         const playPromise = new Promise((resolve, reject) => {
             audio.onended = () => {
-                console.log(`[AudioService] Audio finalizado: ${audioFileName}`);
                 isAudioPlaying = false; // Marcar que hemos terminado
                 pendingAudioRequests.delete(audioFileName);
                 resolve();
@@ -109,7 +100,6 @@ export const playAudioFile = async (audioFileName) => {
             if (actualPlayPromise !== undefined) {
                 actualPlayPromise
                     .then(() => {
-                        console.log(`[AudioService] Reproducción iniciada: ${audioFileName}`);
                     })
                     .catch(error => {
                         console.error(`[AudioService] Error en play(): ${audioFileName}`, error);
@@ -174,7 +164,6 @@ export const playBeep = async () => {
 // Función para reproducir un mensaje predefinido
 export const playPredefinedMessage = async (messageKey) => {
     try {
-        console.log(`[AudioService] Reproduciendo mensaje predefinido: ${messageKey}`);
         return await playAudioFile(messageKey);
     } catch (error) {
         console.error(`[AudioService] Error en playPredefinedMessage para ${messageKey}:`, error);

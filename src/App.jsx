@@ -2,7 +2,7 @@
 import React, { useState, useCallback } from 'react'; // Añadir useState, useCallback
 import { Routes, Route, Navigate, HashRouter } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { NavigationProvider } from './context/NavigationContext'; // <-- 1. IMPORTAR PROVIDER (ajusta ruta)
+import { NavigationProvider } from './context/NavigationContext';
 import Login from './pages/Login';
 import AccessibleLogin from './pages/AccessibleLogin';
 import Acerca from './pages/Acerca';
@@ -14,9 +14,9 @@ import ProtectedRoute from './components/ProtectedRoute';
 // Importar componentes de usuario logueado
 import Home from './pages/LoggedIn/Home';
 // Asegúrate de que la importación sea nombrada si el archivo usa 'export const'
-import { LogicSectionPage } from './pages/LoggedIn/Logica'; // <-- 2. IMPORTAR PAGINA LOGICA (ajusta ruta)
+import { LogicSectionPage } from './pages/LoggedIn/Logica';
 // Importar Sidebar aquí si AppLayout lo renderiza directamente
-import SideBar from './pages/LoggedIn/Componentes-Iniciado/SideBar'; // <-- 3. IMPORTAR SIDEBAR (ajusta ruta)
+import SideBar from './pages/LoggedIn/Componentes-Iniciado/SideBar';
 
 
 // Componente Layout Principal

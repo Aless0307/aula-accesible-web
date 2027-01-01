@@ -103,7 +103,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
 
     // Inicializar reconocimiento de voz
     useEffect(() => {
-        console.log("====== Inicializando componente BraillePasswordLogin ======");
         // Verificar si el navegador soporta reconocimiento de voz
         if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
             setMessage('El reconocimiento de voz no es compatible con este navegador.');
@@ -156,7 +155,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
         const timeoutId = setTimeout(() => {
             const initializeBraillePasswordLogin = async () => {
                 try {
-                    console.log("Iniciando secuencia de instrucciones de BraillePasswordLogin");
                     
                     // Detener cualquier síntesis de voz en curso
                     window.speechSynthesis.cancel();
@@ -178,7 +176,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
                     // Iniciar el reconocimiento de voz
                     setStatus('listening');
                     setMessage('Escuchando comandos braille...');
-                    console.log("Iniciando reconocimiento de voz para comandos braille");
                     startListening();
                 } catch (error) {
                     console.error('Error durante la inicialización de BraillePasswordLogin:', error);
@@ -190,7 +187,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
         }, 1000); // Esperar 1 segundo antes de iniciar la secuencia
 
         return () => {
-            console.log("Limpiando componente BraillePasswordLogin");
             clearTimeout(timeoutId);
             if (recognitionRef.current) {
                 try {
@@ -222,7 +218,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
                 // Verificar si el navegador está en modo de ahorro de energía 
                 // o si la página no está activa
                 if (document.hidden) {
-                    console.log('Página no visible, omitiendo síntesis de voz');
                     resolve();
                     return;
                 }
@@ -233,7 +228,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
                 utterance.volume = 1.0; // Volumen máximo
                 
                 utterance.onend = () => {
-                    console.log(`Mensaje completado: ${text}`);
                     resolve();
                 };
                 
@@ -264,7 +258,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
         const last = event.results.length - 1;
         const command = event.results[last][0].transcript.trim().toLowerCase();
         
-        console.log('Comando reconocido:', command);
         
         // Primero comprobar si es un comando de edición
         if (handleEditCommands(command)) {
@@ -320,7 +313,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
         // Detección mejorada para un solo número (1-6) en el comando
         if (/^[1-6]$/.test(command) || command === "un" || command === "uno") {
             let num = command === "uno" || command === "un" ? 1 : parseInt(command);
-            console.log("Número individual detectado:", num);
             handleNumberCombination([num], isNumberInput);
             return;
         }
@@ -329,12 +321,10 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
         // Solución 1: Buscar secuencias de dígitos
         const groupedNumbers = command.match(/\d{2,}/g);
         if (groupedNumbers && groupedNumbers.length > 0) {
-            console.log("Detectada secuencia de dígitos:", groupedNumbers[0]);
             const rawDigits = command.replace(/\D/g, '');
             const digits = rawDigits.split('').map(Number).filter(d => d >= 1 && d <= 6);
 
             if (digits.length > 0) {
-                console.log("Dígitos válidos:", digits);
                 
                 // Manejar combinación y después ejecutar comando "siguiente" si está presente
                 handleNumberCombination(digits, isNumberInput);
@@ -342,8 +332,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
                 if (hasSiguienteCommand) {
                     // Usar un retraso mayor para asegurar que la actualización de estado se complete
                     setTimeout(() => {
-                        console.log("Comando de confirmación detectado después de dígitos");
-                        console.log("Estado antes de confirmar:", currentCharacter, "Referencia:", currentCharRef.current);
                         confirmCharacter();
                         playBeep();
                     }, 800); // Aumentar el retraso para dar más tiempo a que se actualice el estado
@@ -356,10 +344,8 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
         if (!groupedNumbers) {
             const allDigits = command.match(/\d/g);
             if (allDigits && allDigits.length > 0) {
-                console.log("Extrayendo todos los dígitos del comando:", allDigits);
                 const digits = allDigits.map(d => parseInt(d)).filter(d => d >= 1 && d <= 6);
                 if (digits.length > 0) {
-                    console.log("Dígitos válidos:", digits);
                     
                     // Manejar combinación y después ejecutar comando "siguiente" si está presente
                     handleNumberCombination(digits, isNumberInput);
@@ -367,8 +353,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
                     if (hasSiguienteCommand) {
                         // Usar un retraso mayor para asegurar que la actualización de estado se complete
                         setTimeout(() => {
-                            console.log("Comando de confirmación detectado después de dígitos");
-                            console.log("Estado antes de confirmar:", currentCharacter, "Referencia:", currentCharRef.current);
                             confirmCharacter();
                             playBeep();
                         }, 800); // Aumentar el retraso para dar más tiempo a que se actualice el estado
@@ -392,7 +376,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
 
         // Comprobar si el usuario dice "siguiente" o similar
         if (hasSiguienteCommand) {
-            console.log("Comando de confirmación detectado");
             confirmCharacter();
             playBeep();
             return;
@@ -401,7 +384,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
         // Comprobar si el usuario dice "borrar" o similar
         if (command.includes('borrar') || command.includes('eliminar') || command.includes('quitar') || 
             command.includes('suprimir') || command.includes('remover')) {
-            console.log("Comando de borrado detectado");
             deleteLastCharacter();
             return;
         }
@@ -415,7 +397,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
         // Comprobar si el usuario dice "reiniciar"
         if (/^[1-6]+$/.test(normalizedCommand)) {
             const digits = normalizedCommand.split('').map(Number);
-            console.log("Combinación reconocida:", digits);
             handleNumberCombination(digits, isNumberInput);
         
             if (hasSiguienteCommand) {
@@ -434,14 +415,12 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
         const numbers = command.match(numberRegex);
         
         if (numbers && numbers.length > 0) {
-            console.log("Números separados encontrados:", numbers);
             const uniqueNumbers = [...new Set(numbers.map(n => parseInt(n)))].sort();
             
             // Verificar que todos los números estén entre 1 y 6
             const validNumbers = uniqueNumbers.filter(n => n >= 1 && n <= 6);
             
             if (validNumbers.length > 0) {
-                console.log("Números válidos separados:", validNumbers);
                 handleNumberCombination(validNumbers, isNumberInput);
                 return;
             }
@@ -453,7 +432,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
     const handleNumberCombination = (numbers, isNumberInput = false) => {
         if (numbers.length === 0) return;
         
-        console.log("handleNumberCombination - Recibidos:", numbers, "isNumberInput:", isNumberInput);
         
         // Solo permitir números del 1 al 6
         const validNumbers = numbers.filter(num => num >= 1 && num <= 6);
@@ -465,23 +443,19 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
         
         // Generar la clave para el mapa braille
         let dotKey = validNumbers.sort().join('');
-        console.log("Clave generada:", dotKey);
         
         // Si se mencionó "número", añadir el prefijo
         if (isNumberInput) {
             dotKey = 'numero_' + dotKey;
-            console.log("Clave con prefijo:", dotKey);
         }
         
         // Validar si la combinación existe en el mapa
         const characterFound = brailleMap[dotKey];
         if (characterFound) {
-            console.log("Carácter encontrado:", characterFound);
             
             // Actualizar el estado y la referencia
             setCurrentCharacter(characterFound);
             currentCharRef.current = characterFound; // Actualizar la referencia inmediatamente
-            console.log("Estado actualizado directamente a:", characterFound, "Referencia:", currentCharRef.current);
             
             // Generar descripción de los puntos para anunciar (sin mencionar el carácter)
             const description = validNumbers.length === 1 
@@ -492,7 +466,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
             speakMessage(`Has seleccionado ${description}.`);
         } else {
             // Si la combinación no existe en el mapa, limpiar el carácter actual
-            console.log("No se encontró carácter para la clave:", dotKey);
             setCurrentCharacter('');
             currentCharRef.current = ''; // Actualizar la referencia inmediatamente
             
@@ -505,17 +478,14 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
         
         // Para propósitos de depuración, verificar después de un tiempo
         setTimeout(() => {
-            console.log("VERIFICACIÓN tras handleNumberCombination - Estado:", currentCharacter, "Referencia:", currentCharRef.current);
         }, 100);
     };
 
     // Actualizar el carácter actual basado en los puntos activos
     const updateCurrentCharacter = (char) => {
         if (char) {
-            console.log("Actualizando carácter actual a:", char);
             setCurrentCharacter(char);
         } else {
-            console.log("Limpiando carácter actual");
             setCurrentCharacter('');
         }
     };
@@ -524,8 +494,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
     const confirmCharacter = () => {
         // Leer directamente desde la referencia para evitar problemas de sincronización
         const charToAdd = currentCharRef.current;
-        console.log("Ejecutando confirmCharacter. Carácter actual (estado):", currentCharacter);
-        console.log("Carácter actual (referencia):", charToAdd);
         
         if (charToAdd) {
             // Usar los valores de referencia para asegurar consistencia
@@ -540,19 +508,15 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
             setDotCombinations(newDotCombinations);
             dotCombinationsRef.current = newDotCombinations;
             
-            console.log("Antes de actualizar - Password (ref):", currentPassword, "Display (ref):", currentDisplay);
-            console.log("Guardando combinación de puntos:", activeDots);
             
             // Actualizar ambos estados de forma consistente
             setPassword(prevPassword => {
                 const updatedPassword = prevPassword + charToAdd;
-                console.log("Actualizando password a:", updatedPassword);
                 return updatedPassword;
             });
             
             setDisplayPassword(prevDisplay => {
                 const updatedDisplay = prevDisplay + charToAdd;
-                console.log("Actualizando display a:", updatedDisplay);
                 return updatedDisplay;
             });
             
@@ -567,7 +531,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
             
             // Dar feedback sobre la operación, sin mencionar el carácter específico
             const feedbackMessage = `Puntos confirmados. Longitud actual: ${newPassword.length} caracteres`;
-            console.log(feedbackMessage);
             speakMessage(feedbackMessage);
             
             // Actualizar mensaje para el usuario
@@ -575,11 +538,8 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
             
             setTimeout(() => {
                 // Verificación adicional después de un tiempo
-                console.log("VERIFICACIÓN POSTERIOR - Password (ref):", passwordRef.current, "Display (ref):", displayPasswordRef.current);
-                console.log("Combinaciones guardadas:", dotCombinationsRef.current);
             }, 1000);
         } else {
-            console.log("No hay carácter para confirmar. Estado:", currentCharacter, "Referencia:", currentCharRef.current);
             playAudio('brailleError');
             speakMessage("No hay ningún carácter para confirmar. Primero debes activar al menos un punto.");
         }
@@ -592,10 +552,8 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
         const currentDisplay = displayPasswordRef.current;
         const currentDotCombinations = dotCombinationsRef.current;
         
-        console.log("deleteLastCharacter - Password actual (ref):", currentPassword, "Longitud:", currentPassword.length);
         
         if (currentPassword.length > 0) {
-            console.log("Eliminando último carácter");
             
             const newPassword = currentPassword.slice(0, -1);
             const newDisplay = currentDisplay.slice(0, -1);
@@ -611,12 +569,9 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
             setDisplayPassword(newDisplay);
             setDotCombinations(newDotCombinations);
             
-            console.log("Después del borrado - Password (ref):", passwordRef.current, "Display (ref):", displayPasswordRef.current);
-            console.log("Combinaciones restantes:", dotCombinationsRef.current);
             
             playAudio('brailleCharacterDeleted');
         } else {
-            console.log("No hay caracteres para eliminar");
             speakMessage("No hay caracteres para eliminar.");
         }
     };
@@ -624,14 +579,12 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
     // Función para reproducir audio con Amazon Polly
     const speakWithPollyService = async (text) => {
         // Ya no intentamos usar Polly, usamos directamente la síntesis del navegador
-        console.log("Usando síntesis de voz local para:", text);
         return speakMessage(text);
     };
 
     // Función para reproducir audio pregrabado con fallback a síntesis de voz
     const playBrailleAudio = async (type, char, dotsDescription = '') => {
         try {
-            console.log(`Intentando reproducir audio braille para: ${type}, carácter: ${char}`);
             
             // Determinar qué archivo intentar reproducir
             let audioFile = '';
@@ -660,10 +613,8 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
             // Intentar reproducir el audio pregrabado
             try {
                 await playPredefinedMessage(audioFile);
-                console.log(`Audio pregrabado reproducido: ${audioFile}`);
                 return true;
             } catch (audioError) {
-                console.log(`No se pudo reproducir audio pregrabado: ${audioFile}. Usando síntesis de voz.`);
                 // Si falla, usar síntesis de voz como fallback
                 await speakMessage(fallbackText);
                 return true;
@@ -698,8 +649,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
             const combinations = dotCombinationsRef.current;
             const characters = displayPasswordRef.current.split('');
             
-            console.log("Reproduciendo resumen de contraseña con combinaciones:", combinations);
-            console.log("Caracteres de la contraseña:", characters);
             
             // Mensaje introductorio - intentar usar audio pregrabado
             await playBrailleAudio('intro');
@@ -710,7 +659,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
             // Describir cada carácter usando los archivos de audio pregrabados
             for (let i = 0; i < characters.length; i++) {
                 const char = characters[i];
-                console.log(`Reproduciendo información para el carácter ${i+1}: "${char}"`);
                 
                 try {
                     // Usar directamente el archivo de audio de posición
@@ -719,7 +667,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
                     
                     try {
                         // Reproducir el audio de la posición ("posición X")
-                        console.log(`Reproduciendo audio de posición: ${positionAudioFile}`);
                         await playPredefinedMessage(positionAudioFile);
                     } catch (positionError) {
                         console.error(`Error al reproducir posición ${positionNumber}:`, positionError);
@@ -733,9 +680,7 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
                     // Reproducir el audio específico para este carácter
                     try {
                         // Intentar reproducir el archivo de audio específico para el carácter
-                        console.log(`Intentando reproducir archivo braille/braille_${char}_info.mp3`);
                         await playPredefinedMessage(`braille/braille_${char}_info`);
-                        console.log(`Audio de carácter reproducido correctamente: braille_${char}_info`);
                     } catch (audioError) {
                         console.error(`Error al reproducir audio para carácter "${char}":`, audioError);
                         
@@ -767,7 +712,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
     const completePassword = () => {
         // Usar referencia para el valor más actualizado
         const currentPassword = passwordRef.current;
-        console.log("Intentando completar la contraseña. Longitud (ref):", currentPassword.length);
         
         // Leer desde la referencia por consistencia
         const charPending = currentCharRef.current;
@@ -778,7 +722,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
             // Si hay un carácter activo, confirmarlo primero
             if (charPending) {
                 finalPassword = currentPassword + charPending;
-                console.log("Añadiendo último carácter antes de completar:", finalPassword);
                 
                 // Guardar la combinación de puntos actual
                 const currentDotCombinations = dotCombinationsRef.current;
@@ -800,8 +743,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
             
             // En lugar de completar inmediatamente, activar el modo de edición 
             // y preguntar si el usuario quiere editar la contraseña
-            console.log("Contraseña completada, preguntando si desea editarla:", finalPassword);
-            console.log("Combinaciones finales:", dotCombinationsRef.current);
             
             playAudio('BraillePasswordLoginSaved');
             setStatus('completed');
@@ -817,15 +758,11 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
             
                 await delay(1000); // Espera antes de preguntar
             
-                console.log("Preguntando si desea editar la contraseña");
                 await startEditMode(); // Activa el modo de edición
             
                 await delay(500); // Espera antes de empezar a escuchar
             
                 if (recognitionRef.current) {
-                    console.log("##############################");
-                    console.log("Entrando a destiempo");
-                    console.log("##############################");
                     startListening(); // Empieza a escuchar solo si está listo
                 }
             })();
@@ -833,7 +770,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
             
             
         } else {
-            console.log("No se puede completar: contraseña vacía");
             playAudio('brailleError');
             speakMessage("No puedes finalizar sin introducir al menos un carácter.");
         }
@@ -853,7 +789,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
                 try {
                     recognitionRef.current.stop();
                 } catch (error) {
-                    console.log('Deteniendo reconocimiento previo:', error);
                     // Ignorar errores aquí, ya que podría no estar ejecutándose
                 }
             }
@@ -888,7 +823,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
     const playAudio = (audioName) => {
         return new Promise(async (resolve) => {
             try {
-                console.log(`Reproduciendo mensaje: ${audioName}`);
                 
                 // Comprobar si es uno de los nuevos audios de edición
                 if (audioName.startsWith('edit_') || audioName === 'position_selected') {
@@ -978,7 +912,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
     const playPredefinedMessage = (audioName) => {
         return new Promise((resolve, reject) => {
             try {
-                console.log(`Intentando reproducir audio pregrabado: ${audioName}`);
                 const audioPath = `${window.location.origin}/audio/${audioName}.mp3`;
                 
                 const audio = new Audio(audioPath);
@@ -989,7 +922,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
                 });
                 
                 audio.addEventListener('ended', () => {
-                    console.log(`Audio ${audioName} terminado`);
                     resolve();
                 });
                 
@@ -1188,7 +1120,6 @@ const BraillePasswordLogin = ({ onPasswordComplete }) => {
         const posToEdit = editPositionRef.current;
         
         if (charToEdit && posToEdit >= 0 && posToEdit < passwordRef.current.length) {
-            console.log(`Editando posición ${posToEdit + 1}: reemplazando por "${charToEdit}"`);
             
             // Crear copias de las cadenas actuales
             const currentPassword = passwordRef.current;

@@ -128,15 +128,6 @@ const FaceRecorder = ({ onPhotoComplete, onStartCapture, onStopCapture }) => {
                     
                     // Registrar datos sobre la foto capturada
                     const imageSizeKB = (blob.size / 1024).toFixed(2);
-                    console.log("\n%c========== DATOS DE CAPTURA FACIAL ==========", "color: #2196F3; font-weight: bold; font-size: 14px;");
-                    console.log("%cFecha y hora: %c" + now.toLocaleString(), "color: #4CAF50; font-weight: bold", "color: #000; font-weight: normal");
-                    console.log("%cTamaño: %c" + imageSizeKB + " KB", "color: #4CAF50; font-weight: bold", "color: #000; font-weight: normal");
-                    console.log("%cTipo: %c" + blob.type, "color: #4CAF50; font-weight: bold", "color: #000; font-weight: normal");
-                    console.log("%cResolución: %c" + canvas.width + "x" + canvas.height + " px", "color: #4CAF50; font-weight: bold", "color: #000; font-weight: normal");
-                    console.log("%cEstabilidad: %c" + Math.round((1 - stability/5) * 100) + "%", "color: #4CAF50; font-weight: bold", "color: #000; font-weight: normal");
-                    console.log("%cLuminosidad: %c" + Math.round(lightLevel) + "%", "color: #4CAF50; font-weight: bold", "color: #000; font-weight: normal");
-                    console.log("%cUbicación temporal: %c" + blobUrl, "color: #4CAF50; font-weight: bold", "color: #000; font-weight: normal");
-                    console.log("%c===============================================", "color: #2196F3; font-weight: bold; font-size: 14px;");
 
 
                 const raw = sessionStorage.getItem('recordedAudio');
@@ -144,13 +135,6 @@ const FaceRecorder = ({ onPhotoComplete, onStartCapture, onStopCapture }) => {
                     const data = JSON.parse(raw);
                     //Todos los datos almacenados en sessionStorage
                     //impresión de todo lo guardado en sessionStorage
-                    console.log("\n%c========== DATOS ALMACENADOS EN SESSION STORAGE ==========", "color: #FF9800; font-weight: bold; font-size: 14px;");
-                    console.log("%cNombre de usuario: %c" + sessionStorage.getItem('username'), "color: #FF9800; font-weight: bold", "color: #000; font-weight: normal");
-                    console.log("%cEmail: %c" + sessionStorage.getItem('email'), "color: #FF9800; font-weight: bold", "color: #000; font-weight: normal");
-                    console.log("%cContraseña: %c" + sessionStorage.getItem('password'), "color: #FF9800; font-weight: bold", "color: #000; font-weight: normal");
-                    console.log("%cFoto capturada: %c" + blobUrl, "color: #FF9800; font-weight: bold", "color: #000; font-weight: normal");
-                    console.log("%cAudio grabado: %c" + data.url, "color: #FF9800; font-weight: bold", "color: #000; font-weight: normal");
-                    console.log("%c========================================================", "color: #FF9800; font-weight: bold; font-size: 14px;");
                 
                 }
 
@@ -201,7 +185,6 @@ const FaceRecorder = ({ onPhotoComplete, onStartCapture, onStopCapture }) => {
                             throw new Error(errorMsg);
                         }
                     
-                        console.log("Registro exitoso:", data);
                         window.capturedPhotoBlob = null;
                         window.recordedAudioBlob = null;
                         sessionStorage.clear(); // Limpiar sessionStorage después del registro
