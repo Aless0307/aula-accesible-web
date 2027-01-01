@@ -85,4 +85,4 @@ Las pruebas comprueban la conversión de correos dictados. En cada cambio tambi�
 
 ## Autor
 
-Alessandro Atilano Hernández · [GitHub](https://github.com/Aless0307)
+Alessandro Atilano Hernández · 2025 · [GitHub](https://github.com/Aless0307)
