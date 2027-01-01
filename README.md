@@ -10,13 +10,13 @@
 <img src="docs/tec/vercel.svg" height="36" alt="Vercel">
 </p>
 
-[![Pruebas](https://github.com/Aless0307/plataforma-accesible-frontend/actions/workflows/pruebas.yml/badge.svg)](https://github.com/Aless0307/plataforma-accesible-frontend/actions/workflows/pruebas.yml)
+[![Pruebas](https://github.com/Aless0307/aula-accesible-web/actions/workflows/pruebas.yml/badge.svg)](https://github.com/Aless0307/aula-accesible-web/actions/workflows/pruebas.yml)
 
 ## Descripción
 
 Interfaz de una plataforma web para que personas ciegas practiquen lógica de programación. El sistema lee cada problema en voz alta, recibe la respuesta hablada y presenta una explicación y una calificación.
 
-**[Demostración en línea](https://daw-frontend.vercel.app)**. El [servidor](https://github.com/Aless0307/plataforma-accesible-backend) no está publicado actualmente, por lo que la demostración permite recorrer la interfaz, pero no iniciar sesión.
+**[Demostración en línea](https://daw-frontend.vercel.app)**. El [servidor](https://github.com/Aless0307/aula-accesible-api) no está publicado actualmente, por lo que la demostración permite recorrer la interfaz, pero no iniciar sesión.
 
 <img src="docs/captura.png" width="100%" alt="Pantalla de acceso con las instrucciones de teclado para activar el asistente de voz.">
 
